@@ -168,14 +168,16 @@
   {
     "title": "Przybieżeli do Betlejem",
     "artist": "Kolęda",
-    "lyrics": "<p>[D]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[G]&nbsp;&nbsp;&nbsp;[D]</p><p>Przybieżeli do Betlejem pasterze,</p><p>[D]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[G]&nbsp;&nbsp;[D]</p><p>Grając skocznie Dzieciąteczku na lirze.</p><p>[D]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[H]7&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[e]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[A]7</p><p>Chwała na wysokości, chwała na wysokości,</p><p>[D] [G] [D]&nbsp;[D]&nbsp;[A]&nbsp;&nbsp;[D]</p><p>A pokój na ziemi.</p><p><br></p><p>Oddawali swe ukłony w pokorze</p><p>Tobie z serca ochotnego, o Boże!</p><p>Chwała na wysokości...</p><p><br></p><p>Anioł Pański sam ogłosił te dziwy,</p><p>Których oni nie słyszeli, jak żywi.</p><p>Chwała na wysokości...</p><p><br></p><p>Dziwili się napowietrznej muzyce</p><p>i myśleli, co to będzie za Dziecię?</p><p>Chwała na wysokości...</p><p><br></p><p>Oto mu się wół i osioł kłaniają,</p><p>Trzej królowie podarunki oddają.</p><p>Chwała na wysokości...</p><p><br></p><p>I anieli gromadami pilnują</p><p>Panna czysta wraz z Józefem piastują</p><p>Chwała na wysokości...</p><p><br></p><p>Poznali Go Mesjaszem być prawym</p><p>Narodzonym dzisiaj Panem łaskawym</p><p>Chwała na wysokości...</p><p><br></p><p>My go także Bogiem, Zbawcą już znamy</p><p>I z całego serca wszyscy kochamy</p><p>Chwała na wysokości...</p>",
-    "chords": "D G D\nD G D\nD H e A\nD G D\nD A D",
+    "lyrics": "<p>[C]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                [F]&nbsp;&nbsp;&nbsp;[C]</p><p>Przybieżeli do Betlejem pasterze,</p><p>[C]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                    [F]&nbsp;&nbsp;[C]</p><p>Grając skocznie Dzieciąteczku na lirze.</p><p>[C]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[A]7&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[d]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[G]7</p><p>Chwała na wysokości, chwała na wysokości,</p><p>[C] [F] [C]</p><p>A pokój</p><p>&nbsp;[C]&nbsp;[G]&nbsp;&nbsp;[C]</p><p> na ziemi.</p><p><br></p><p>Oddawali swe ukłony w pokorze</p><p>Tobie z serca ochotnego, o Boże!</p><p>Chwała na wysokości...</p><p><br></p><p>Anioł Pański sam ogłosił te dziwy,</p><p>Których oni nie słyszeli, jak żywi.</p><p>Chwała na wysokości...</p><p><br></p><p>Dziwili się napowietrznej muzyce</p><p>i myśleli, co to będzie za Dziecię?</p><p>Chwała na wysokości...</p><p><br></p><p>Oto mu się wół i osioł kłaniają,</p><p>Trzej królowie podarunki oddają.</p><p>Chwała na wysokości...</p><p><br></p><p>I anieli gromadami pilnują</p><p>Panna czysta wraz z Józefem piastują</p><p>Chwała na wysokości...</p><p><br></p><p>Poznali Go Mesjaszem być prawym</p><p>Narodzonym dzisiaj Panem łaskawym</p><p>Chwała na wysokości...</p><p><br></p><p>My go także Bogiem, Zbawcą już znamy</p><p>I z całego serca wszyscy kochamy</p><p>Chwała na wysokości...</p>",
+    "chords": "C F C\nC F C\nC A d G\nC F C\nC G C",
     "genre": "",
-    "vocal_type": "",
+    "vocal_type": "male",
     "notes": "",
     "key": "",
-    "tempo": ""
-  },
+    "tempo": "",
+    "id": "song_1796728712892",
+    "bpm": ""
+  }
   {
     "title": "A wczora z wieczora",
     "artist": "Kolęda",
