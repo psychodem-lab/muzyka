@@ -1082,4 +1082,169 @@ body.dark-mode{--sb-thumb:rgba(255,255,255,.20);--sb-thumb-hover:rgba(255,255,25
 
     function clearFavorites() {
         if (confirm("Czy na pewno chcesz wyczyścić wszystkie zaznaczenia gwiazdek (ulubione i zagrane)?")) {
-            favorites =
+            favorites = [];
+            redSongs = [];
+            localStorage.setItem('favSongs', JSON.stringify(favorites));
+            localStorage.setItem('redSongs', JSON.stringify(redSongs));
+            if (currentLibrary === "favorites") {
+                switchLibrary("favorites");
+            } else {
+                renderList();
+            }
+            if (isMaster) {
+                broadcastState();
+            }
+            alert("Wyczyszczono wszystkie zaznaczenia gwiazdek!");
+        }
+    }
+
+    function closeEditor() { document.getElementById('editor-modal').style.display = 'none'; }
+
+    function startNewSong() {
+        currentId = null;
+        document.getElementById('edit-title').value = '';
+        document.getElementById('edit-artist').value = '';
+        document.getElementById('edit-bpm').value = '120';
+        document.getElementById('edit-lyrics').value = '';
+        document.getElementById('edit-notes').value = '';
+        document.getElementById('edit-image').value = '';
+        document.getElementById('editor-modal').style.display = 'flex';
+    }
+
+    function startEditCurrent() {
+        const s = allSongs.find(x => x.id === currentId);
+        if(!s) return;
+        document.getElementById('edit-title').value = s.title;
+        document.getElementById('edit-artist').value = s.artist || '';
+        document.getElementById('edit-bpm').value = s.bpm || '120';
+        document.getElementById('edit-notes').value = notesToText(s.notes);
+        document.getElementById('edit-image').value = getSongImages(s.image).join(', ');
+
+        let content = "";
+        if (s.chords) {
+            content = "---CHORDS---\n" + s.chords + "\n---LYRICS---\n" + s.lyrics;
+        } else {
+            content = s.lyrics;
+        }
+
+        document.getElementById('edit-lyrics').value = content;
+        document.getElementById('editor-modal').style.display = 'flex';
+    }
+
+    function saveSongData() {
+        const title = document.getElementById('edit-title').value.trim();
+        const artist = document.getElementById('edit-artist').value.trim();
+        const bpm = document.getElementById('edit-bpm').value.trim();
+        let raw = document.getElementById('edit-lyrics').value;
+
+        if (!title) return alert("Tytuł jest wymagany!");
+        let chords = "", lyrics = raw;
+        if(raw.includes("---CHORDS---")) {
+            const parts = raw.split("---LYRICS---");
+            chords = parts[0].replace("---CHORDS---", "").trim();
+            lyrics = parts[1] ? parts[1].trim() : "";
+        }
+
+        const notes = document.getElementById('edit-notes').value.trim();
+        const imgs = getSongImages(document.getElementById('edit-image').value);
+        const existing = allSongs.find(x => x.id === currentId) || {};
+        const newSong = {
+            ...existing,
+            id: currentId || "id_" + Date.now(),
+            title,
+            artist,
+            bpm: bpm ? parseInt(bpm) : 120,
+            chords,
+            lyrics
+        };
+        if (notes) newSong.notes = notes; else delete newSong.notes;
+        if (imgs.length === 1) newSong.image = imgs[0];
+        else if (imgs.length > 1) newSong.image = imgs;
+        else delete newSong.image;
+
+        if(currentId) {
+            const idx = allSongs.findIndex(x => x.id === currentId);
+            if (idx !== -1) allSongs[idx] = newSong;
+            else allSongs.push(newSong);
+        } else {
+            allSongs.push(newSong);
+            currentId = newSong.id;
+        }
+
+        saveToLocal();
+        renderList();
+        updateView();
+        closeEditor();
+    }
+
+    function exportJSON() {
+        const blob = new Blob([JSON.stringify(allSongs, null, 2)], {type: 'application/json'});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = currentLibrary; a.click();
+    }
+
+    function importJSON(input) {
+        if (!input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                allSongs = JSON.parse(e.target.result);
+                saveToLocal();
+                renderList();
+                alert("Zaimportowano!");
+            } catch(err) { alert("Błędny plik JSON"); }
+        };
+        reader.readAsText(input.files[0]);
+    }
+
+    async function resetFromServer() {
+        if (currentLibrary === "favorites") {
+            alert("Nie można resetować z serwera będąc w zakładce Ulubione. Przełącz się na konkretną bibliotekę (np. Piosenki lub Kolędy).");
+            return;
+        }
+
+        if(confirm("Czy na pewno? Spowoduje to utratę lokalnych zmian.")) {
+            const files = currentLibrary.split(',').map(f => f.trim());
+            files.forEach(file => localStorage.removeItem('db_' + file));
+            await loadFromServer(currentLibrary);
+            alert("Biblioteka została pomyślnie zresetowana z serwera!");
+        }
+    }
+
+    function waitForImages(container, timeoutMs = 5000) {
+        const imgs = Array.from(container.querySelectorAll('img'));
+        return Promise.all(imgs.map(img => {
+            if (img.complete) return Promise.resolve();
+            return new Promise(resolve => {
+                const timer = setTimeout(resolve, timeoutMs);
+                const done = () => { clearTimeout(timer); resolve(); };
+                img.addEventListener('load', done, { once: true });
+                img.addEventListener('error', done, { once: true });
+            });
+        }));
+    }
+
+    async function exportAllJPG() {
+        const overlay = document.getElementById('progress-overlay');
+        const countDisp = document.getElementById('progress-count');
+        overlay.style.display = 'flex';
+        const wasPinned = document.body.classList.contains('pin-top');
+        document.body.classList.remove('pin-top');
+        const captureArea = document.getElementById('song-capture-area');
+        for(let i=0; i<allSongs.length; i++) {
+            countDisp.textContent = `${i+1} / ${allSongs.length}`;
+            selectSong(allSongs[i].id);
+            await new Promise(r => setTimeout(r, 250));
+            await waitForImages(captureArea);
+            const canvas = await html2canvas(captureArea, {scale: 2});
+            const link = document.createElement('a');
+            link.download = `${allSongs[i].title}.jpg`;
+            link.href = canvas.toDataURL("image/jpeg", 0.8);
+            link.click();
+            await new Promise(r => setTimeout(r, 200));
+        }
+        if (wasPinned) document.body.classList.add('pin-top');
+        overlay.style.display = 'none';
+    }
+</script>
+</body>
+</html>
