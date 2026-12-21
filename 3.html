@@ -178,9 +178,9 @@ body.dark-mode{--text-notes:#5eead4}
 #active-notes-content{margin:0;min-width:0;font-size:calc(var(--lyrics-font-size)*.9);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-song)}
 .editor-field textarea.notes-input{height:84px;font-family:var(--font);font-size:15px}
 
-/* przypięte akordy i notatki */
+/* przypięte akordy, notatki i nuty */
 :root{--bar-h:60px}
-body.pin-top .pinned-block{position:sticky;top:var(--bar-h);z-index:20;max-height:42vh;max-height:42dvh;overflow-y:auto;overscroll-behavior:contain;
+body.pin-top .pinned-block{position:sticky;top:var(--bar-h);z-index:20;max-height:48vh;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;
   padding:10px 0 8px;background:var(--bg-song-area);box-shadow:0 10px 12px -10px rgba(0,0,0,.4)}
 body.pin-top .pinned-block>*{margin:0 0 8px}
 body.pin-top .pinned-block>*:last-child{margin-bottom:0}
@@ -342,7 +342,9 @@ body.dark-mode{--sb-thumb:rgba(255,255,255,.20);--sb-thumb-hover:rgba(255,255,25
                 <div class="set-label">Szybkość przewijania</div>
                 <input type="range" id="scroll-speed" min="1" max="75" value="10">
                 <button onclick="toggleChordsDisplay()" id="btn-toggle-chords">Ukryj akordy</button>
-                <button onclick="togglePinTop()" id="btn-pin-top" aria-pressed="false">Przypnij akordy i notatki: Wył.</button>
+                <button onclick="togglePin('chords')" id="btn-pin-chords" aria-pressed="false">Przypnij akordy: Wył.</button>
+                <button onclick="togglePin('notes')" id="btn-pin-notes" aria-pressed="false">Przypnij notatki: Wył.</button>
+                <button onclick="togglePin('sheet')" id="btn-pin-sheet" aria-pressed="false">Przypnij nuty: Wył.</button>
                 <button onclick="toggleChordStyle()" id="btn-chord-style">Styl: Polski (H)</button>
                 <button onclick="startEditCurrent()">Edytuj piosenkę</button>
                 <button onclick="startNewSong()">Dodaj nową</button>
@@ -367,7 +369,21 @@ body.dark-mode{--sb-thumb:rgba(255,255,255,.20);--sb-thumb-hover:rgba(255,255,25
     let favorites = JSON.parse(localStorage.getItem('favSongs') || '[]');
     let redSongs = JSON.parse(localStorage.getItem('redSongs') || '[]');
     let currentId = null, lastId = null, transpose = 0, showChords = true;
-    let pinTop = localStorage.getItem('pinTop') === '1';
+    const legacyPin = localStorage.getItem('pinTop') === '1';
+    const readPin = (key, fallback = false) => {
+        const v = localStorage.getItem('pin_' + key);
+        return v === null ? fallback : v === '1';
+    };
+    let pinSettings = {
+        chords: readPin('chords', legacyPin),
+        notes: readPin('notes', legacyPin),
+        sheet: readPin('sheet', false)
+    };
+    const PIN_LABELS = {
+        chords: ['btn-pin-chords', 'Przypnij akordy'],
+        notes: ['btn-pin-notes', 'Przypnij notatki'],
+        sheet: ['btn-pin-sheet', 'Przypnij nuty']
+    };
     let chordStyle = localStorage.getItem('chordStyle') || 'PL';
     let scrollInterval = null, isScrolling = false, metroInterval = null, isMetroActive = false;
     let currentFontSize = 18;
@@ -381,7 +397,7 @@ body.dark-mode{--sb-thumb:rgba(255,255,255,.20);--sb-thumb-hover:rgba(255,255,25
 
     document.addEventListener('DOMContentLoaded', () => {
         updateChordStyleButton();
-        applyPinTop();
+        applyPinSettings();
         const bar = document.getElementById('controls-bar');
         if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px')).observe(bar);
         const savedDark = localStorage.getItem('darkMode');
@@ -761,16 +777,19 @@ body.dark-mode{--sb-thumb:rgba(255,255,255,.20);--sb-thumb-hover:rgba(255,255,25
         const song = allSongs.find(s => s.id === currentId);
         if (!song) return;
         let html = `<div class="song-header"><h2>${escapeHtml(song.title)}</h2><h4>${escapeHtml(song.artist || '')}</h4></div>`;
+        const pinned = [];
+        const unpinned = [];
+
         const notes = notesToText(song.notes);
-        let pinned = '';
         if (notes) {
-            pinned += `<div class="notes-container"><i class="fas fa-sticky-note" aria-hidden="true"></i><div id="active-notes-content">${escapeHtml(notes)}</div></div>`;
+            const block = `<div class="notes-container"><i class="fas fa-sticky-note" aria-hidden="true"></i><div id="active-notes-content">${escapeHtml(notes)}</div></div>`;
+            (pinSettings.notes ? pinned : unpinned).push(block);
         }
         if (song.chords && showChords) {
             const tc = renderChordsPanel(song.chords);
-            pinned += `<div class="chords-container"><pre id="active-chords-content">${tc}</pre></div>`;
+            const block = `<div class="chords-container"><pre id="active-chords-content">${tc}</pre></div>`;
+            (pinSettings.chords ? pinned : unpinned).push(block);
         }
-        if (pinned) html += `<div class="pinned-block">${pinned}</div>`;
 
         const images = getSongImages(song.image);
         if (images.length) {
@@ -781,11 +800,15 @@ body.dark-mode{--sb-thumb:rgba(255,255,255,.20);--sb-thumb-hover:rgba(255,255,25
                     onclick="openImageLightbox(event, this.src, this.dataset.title)"
                     onerror="handleSheetError(this, this.dataset.rawImage)">`;
             }).join('');
-            html += `<details class="sheet-container" open>
+            const block = `<details class="sheet-container" open>
                 <summary><i class="fas fa-music" aria-hidden="true"></i> Zapis nutowy</summary>
                 <div class="sheet-images">${imgsHtml}</div>
             </details>`;
+            (pinSettings.sheet ? pinned : unpinned).push(block);
         }
+
+        if (pinned.length) html += `<div class="pinned-block">${pinned.join('')}</div>`;
+        if (unpinned.length) html += unpinned.join('');
 
         const lyr = (song.lyrics || "").replace(/\[(.*?)\]/g, showChords ? (m, c) => {
             const tc = transposeText(c, transpose);
@@ -833,18 +856,22 @@ body.dark-mode{--sb-thumb:rgba(255,255,255,.20);--sb-thumb-hover:rgba(255,255,25
         }
     }
     function openSettings(e) { e.stopPropagation(); document.getElementById('settings-menu').classList.toggle('active'); }
-    function applyPinTop() {
-        document.body.classList.toggle('pin-top', pinTop);
-        const btn = document.getElementById('btn-pin-top');
-        if (btn) {
-            btn.textContent = 'Przypnij akordy i notatki: ' + (pinTop ? 'Wł.' : 'Wył.');
-            btn.setAttribute('aria-pressed', pinTop);
-        }
+    function applyPinSettings() {
+        const anyPinned = pinSettings.chords || pinSettings.notes || pinSettings.sheet;
+        document.body.classList.toggle('pin-top', anyPinned);
+        Object.entries(PIN_LABELS).forEach(([key, [btnId, label]]) => {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            const on = pinSettings[key];
+            btn.textContent = `${label}: ${on ? 'Wł.' : 'Wył.'}`;
+            btn.setAttribute('aria-pressed', on);
+        });
     }
-    function togglePinTop() {
-        pinTop = !pinTop;
-        localStorage.setItem('pinTop', pinTop ? '1' : '0');
-        applyPinTop();
+    function togglePin(key) {
+        pinSettings[key] = !pinSettings[key];
+        localStorage.setItem('pin_' + key, pinSettings[key] ? '1' : '0');
+        applyPinSettings();
+        if (currentId) updateView();
     }
 
     function toggleChordsDisplay() {
