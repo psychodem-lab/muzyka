@@ -8,125 +8,672 @@
     <style>
         :root {
             --primary: #5b8db8;
+            --primary-dark: #4978a1;
             --bg: #f7f5f0;
+            --surface-soft: #efe9dd;
             --sidebar-bg: #ffffff;
             --text-main: #3d4a4f;
-            --text-muted: #7a878f;
+            --text-muted: #6c7880;
             --border: #d8d4ca;
             --accent-red: #c47474;
-            --accent-green: #7aa97a;
-            --accent-purple: #a79db5;
+            --accent-green: #6b9b6b;
+            --accent-purple: #8e82a3;
+            --accent-amber: #b87b28;
         }
 
         * { box-sizing: border-box; }
-        body { 
-            font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-main);
-            margin: 0; display: flex; flex-direction: row; height: 100vh;
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            flex-direction: row;
+            height: 100vh;
         }
 
         /* Sidebar */
         .sidebar {
-            width: 350px; min-width: 350px; background: var(--sidebar-bg); 
-            border-right: 1px solid var(--border); display: flex; flex-direction: column;
+            width: 350px;
+            min-width: 350px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
             transition: all 0.3s ease;
         }
 
-        .sidebar-header { padding: 24px; border-bottom: 1px solid var(--border); }
-        .sidebar-header h2 { margin: 0 0 16px 0; font-size: 20px; font-weight: 800; }
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .sidebar-header h2 {
+            margin: 0 0 12px 0;
+            font-size: 20px;
+            font-weight: 800;
+        }
 
         .search-box {
-            width: 100%; padding: 12px; border: 1px solid var(--border);
-            border-radius: 8px; margin-bottom: 12px; outline: none;
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .filter-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 3px;
+            background: var(--surface-soft);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .filter-pills button {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .filter-pills button.active {
+            background: var(--sidebar-bg);
+            color: var(--text-main);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .sheet-stats {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .song-list { flex-grow: 1; overflow-y: auto; }
         .song-item {
-            padding: 16px 24px; border-bottom: 1px solid var(--border); cursor: pointer;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
             transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
         }
-        .song-item:hover { background: #efe9dd; }
-        .song-item.active { background: #e8e2d6; border-left: 4px solid var(--primary); }
-        .song-item .t { font-weight: 600; display: block; }
-        .song-item .a { font-size: 13px; color: var(--text-muted); }
+        .song-item:hover { background: var(--surface-soft); }
+        .song-item.active {
+            background: #e8e2d6;
+            border-left: 4px solid var(--primary);
+            padding-left: 16px;
+        }
+        .song-item .info { min-width: 0; flex: 1; }
+        .song-item .t {
+            font-weight: 600;
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .song-item .a {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .song-badge {
+            flex: none;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: #e6f0f7;
+            color: var(--primary-dark);
+            border: 1px solid #c9dce9;
+            white-space: nowrap;
+        }
 
         /* Main Content */
-        .main-content { flex-grow: 1; overflow-y: auto; padding: 40px; position: relative; }
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 32px 36px;
+            position: relative;
+        }
         .top-bar {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 30px; gap: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .top-bar h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 800;
         }
 
         .card {
-            background: var(--sidebar-bg); border: 1px solid var(--border);
-            border-radius: 16px; padding: 24px; margin-bottom: 24px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .card-header h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         /* Form styling */
-        .grid-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
-        label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; }
-        
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
         input, textarea, select {
-            padding: 12px; border: 1px solid var(--border); border-radius: 8px;
-            font-size: 14px; color: var(--text-main); outline: none; transition: border 0.2s;
-            width: 100%; background: var(--sidebar-bg);
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            transition: border 0.2s;
+            width: 100%;
+            background: var(--sidebar-bg);
+            font-family: inherit;
         }
         input:focus, select:focus, textarea:focus { border-color: var(--primary); }
         input::placeholder, textarea::placeholder { color: var(--text-muted); }
 
-        /* Akordy vs Notatki Sizing */
         #edit-chords { height: auto; font-family: monospace; }
         #edit-notes { height: auto; }
 
         /* Buttons */
         .btn {
-            padding: 12px 20px; border-radius: 8px; font-weight: 600;
-            cursor: pointer; font-size: 14px; border: none; display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13.5px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: filter 0.15s, background-color 0.15s;
         }
+        .btn:hover { filter: brightness(0.96); }
+        .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-secondary { background: var(--accent-purple); color: white; }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-        .btn-danger { background: #efe7e6; color: var(--accent-red); margin-top: 10px; border: 1px solid var(--border); }
-        .btn-danger:hover { background: var(--accent-red); color: white; }
-        .btn-add { background: var(--accent-green); color: white; width: 100%; justify-content: center; }
-
-        /* Editor */
-        .editor-wrap { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--sidebar-bg); }
-        .toolbar { display: flex; gap: 8px; padding: 12px; background: #efe9dd; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-        .toolbar button { padding: 6px 12px; font-weight: bold; border-radius: 4px; border: 1px solid var(--border); background: var(--sidebar-bg); color: var(--text-main); cursor: pointer; }
-
-        /* Transpose */
-        .transpose-controls { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-        .transpose-controls .val { font-weight: 800; font-size: 16px; min-width: 44px; text-align: center; cursor: pointer; padding: 4px 6px; border-radius: 6px; background: #efe9dd; color: var(--text-main); }
-        .preview-box { margin-top: 12px; padding: 16px; background: #efe9dd; color: var(--text-muted); border-radius: 12px; font-family: monospace; font-size: 15px; line-height: 1.6; border: 1px solid var(--border); }
-        .preview-box h4 { color: #cbd5e1; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
-        
-        #lyrics-editor {
-            min-height: 600px; padding: 40px; outline: none;
-            font-size: 16px; line-height: 1.8; white-space: pre-wrap;
-            background: var(--sidebar-bg); color: var(--text-main);
-        }
-
-        /* Modal */
-        #codeModal {
-            display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.9);
-            z-index: 2000; padding: 20px;
-        }
-        .modal-inner {
-            background: var(--sidebar-bg); color: var(--text-main); max-width: 1000px; margin: auto;
-            height: 90vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+        .btn-outline { background: var(--sidebar-bg); border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: var(--surface-soft); }
+        .btn-danger {
+            background: #efe7e6;
+            color: var(--accent-red);
             border: 1px solid var(--border);
         }
-        #jsonViewer { flex-grow: 1; padding: 20px; overflow: auto; margin: 0; font-family: monospace; }
+        .btn-danger:hover { background: var(--accent-red); color: white; }
+        .btn-add { background: var(--accent-green); color: white; width: 100%; }
+
+        /* Sheet music section */
+        .sheet-add-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .sheet-add-row input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+        }
+        .sheet-options-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+        .checkbox-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 500;
+            font-size: 12.5px;
+            color: var(--text-main);
+        }
+        .checkbox-inline input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            accent-color: var(--primary);
+        }
+
+        .sheet-dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            background: #faf9f5;
+            color: var(--text-muted);
+            font-size: 13px;
+            transition: border-color 0.2s, background-color 0.2s;
+            margin-bottom: 14px;
+            cursor: pointer;
+        }
+        .sheet-dropzone.dragover {
+            border-color: var(--primary);
+            background: #eef5fb;
+            color: var(--primary-dark);
+        }
+        .sheet-dropzone strong { color: var(--text-main); }
+
+        .sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+        }
+        .sheet-empty {
+            grid-column: 1 / -1;
+            font-size: 13px;
+            color: var(--text-muted);
+            padding: 8px 0 4px;
+        }
+        .sheet-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fcfbf8;
+            display: flex;
+            flex-direction: column;
+        }
+        .sheet-thumb-wrap {
+            position: relative;
+            height: 180px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: zoom-in;
+        }
+        .sheet-thumb-wrap img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .sheet-thumb-missing {
+            padding: 14px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            cursor: default;
+        }
+        .sheet-page-num {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(61, 74, 79, 0.85);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+        .sheet-body {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        .sheet-name-input {
+            padding: 7px 9px;
+            font-family: monospace;
+            font-size: 12.5px;
+        }
+        .sheet-path-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            word-break: break-all;
+            line-height: 1.4;
+        }
+        .sheet-status {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+            align-self: flex-start;
+        }
+        .sheet-status.ok { background: #e8f3e8; color: #3c6e3c; }
+        .sheet-status.local { background: #fff3df; color: #8c5a13; }
+        .sheet-status.missing { background: #f8e9e9; color: #9c4343; }
+        .sheet-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: auto;
+        }
+        .sheet-actions .btn-sm { flex: 1; min-width: 34px; }
+        .sheet-actions .btn-icon-only { flex: 0 0 auto; }
+
+        .sheet-json-bar {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+        .sheet-settings {
+            margin-top: 12px;
+            font-size: 12.5px;
+        }
+        .sheet-settings summary {
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 600;
+            user-select: none;
+        }
+        .sheet-settings-inner {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            padding: 12px;
+            background: #faf9f5;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        /* Editor */
+        .editor-wrap {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--sidebar-bg);
+        }
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            background: var(--surface-soft);
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+        .toolbar button {
+            padding: 6px 12px;
+            font-weight: bold;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--sidebar-bg);
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        /* Transpose */
+        .transpose-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .transpose-controls .val {
+            font-weight: 800;
+            font-size: 16px;
+            min-width: 44px;
+            text-align: center;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 6px;
+            background: var(--surface-soft);
+            color: var(--text-main);
+        }
+        .preview-box {
+            margin-top: 12px;
+            padding: 16px;
+            background: var(--surface-soft);
+            color: var(--text-main);
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            border: 1px solid var(--border);
+        }
+        .preview-box h4 {
+            color: var(--text-muted);
+            margin: 0 0 8px 0;
+            font-size: 11px;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        #lyrics-editor {
+            min-height: 520px;
+            padding: 32px;
+            outline: none;
+            font-size: 16px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            background: var(--sidebar-bg);
+            color: var(--text-main);
+        }
+
+        /* Modals */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            z-index: 2000;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-inner {
+            background: var(--sidebar-bg);
+            color: var(--text-main);
+            width: 100%;
+            max-width: 1000px;
+            max-height: 90vh;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .modal-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-soft);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        #jsonViewer {
+            flex-grow: 1;
+            padding: 20px;
+            overflow: auto;
+            margin: 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            outline: none;
+            min-height: 300px;
+        }
+
+        /* Lightbox */
+        #imageModal .modal-inner { max-width: 1100px; }
+        .lightbox-body {
+            padding: 16px;
+            background: #f0eee8;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        .lightbox-body img {
+            max-width: 100%;
+            max-height: 75vh;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+        #imageModalMeta {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        /* Repo Picker Modal */
+        .repo-picker-toolbar {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .repo-picker-toolbar input { flex: 1; min-width: 160px; }
+        .repo-picker-body {
+            padding: 16px 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .repo-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 12px;
+        }
+        .repo-file-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fcfbf8;
+            display: flex;
+            flex-direction: column;
+        }
+        .repo-file-card.attached {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 2px rgba(107, 155, 107, 0.25);
+        }
+        .repo-file-thumb {
+            height: 120px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid var(--border);
+            padding: 4px;
+        }
+        .repo-file-thumb img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .repo-file-info {
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+        .repo-file-name {
+            font-size: 11.5px;
+            font-family: monospace;
+            word-break: break-all;
+            font-weight: 600;
+        }
+        .repo-file-size {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #2f3b40;
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 3000;
+            max-width: min(90vw, 420px);
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
 
         /* Mobile Adjustments */
         @media (max-width: 850px) {
-            body { flex-direction: column; }
-            .sidebar { width: 100%; height: 300px; min-height: 300px; border-right: none; border-bottom: 1px solid var(--border); }
-            .main-content { padding: 20px; }
+            body { flex-direction: column; height: auto; min-height: 100vh; }
+            .sidebar { width: 100%; min-width: 0; height: 340px; border-right: none; border-bottom: 1px solid var(--border); }
+            .main-content { padding: 18px; }
             .top-bar { flex-direction: column; align-items: flex-start; }
-            #lyrics-editor { padding: 20px; }
+            #lyrics-editor { padding: 18px; min-height: 360px; }
+            .sheet-settings-inner { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -135,7 +682,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <h2>Song Studio</h2>
-            <input type="file" id="fileInput" accept=".json">
+            <input type="file" id="fileInput" accept=".json" style="margin-bottom:8px; padding:8px;">
             <select id="repoFile" class="search-box" style="margin-bottom:8px;">
                 <option value="piosenki.json">📁 Piosenki (Główna)</option>
                 <option value="koledy.json">🎄 Kolędy</option>
@@ -143,10 +690,19 @@
                 <option value="ada.json">👧 Ada</option>
                 <option value="all">📦 Wszystkie pliki JSON</option>
             </select>
-            <button class="btn btn-secondary" style="width:100%; justify-content:center; margin-bottom:12px;" onclick="loadFromRepo()">📥 Pobierz z repo</button>
+            <button class="btn btn-secondary" style="width:100%; margin-bottom:10px;" onclick="loadFromRepo()">📥 Pobierz z repo</button>
             <input type="text" id="searchInput" class="search-box" placeholder="Szukaj w bazie..." oninput="renderList()">
+            <div class="filter-pills" role="group" aria-label="Filtr zapisu nutowego">
+                <button type="button" id="filterAllBtn" class="active" onclick="setSheetFilter('all')">Wszystkie</button>
+                <button type="button" id="filterWithSheetBtn" onclick="setSheetFilter('with')">🎼 Z nutami</button>
+                <button type="button" id="filterNoSheetBtn" onclick="setSheetFilter('without')">Bez nut</button>
+            </div>
+            <div class="sheet-stats">
+                <span id="sheetStats">0 utworów</span>
+                <span id="currentFileLabel" title="Docelowa nazwa pliku JSON"></span>
+            </div>
             <button class="btn btn-add" onclick="addNewSong()">+ Nowa Piosenka</button>
-            <button class="btn btn-danger" onclick="clearDatabase()" style="width:100%; justify-content:center;">🗑️ Wyczyść bazę</button>
+            <button class="btn btn-danger" onclick="clearDatabase()" style="width:100%; margin-top:8px;">🗑️ Wyczyść bazę</button>
         </div>
         <div id="songList" class="song-list"></div>
     </aside>
@@ -154,20 +710,20 @@
     <main class="main-content">
         <div class="top-bar">
             <h1 id="viewTitle">Wczytaj plik JSON</h1>
-            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button class="btn btn-secondary" onclick="showCode()">📋 Kod JSON</button>
                 <button class="btn btn-secondary" onclick="showCodeCurrent()">📄 Kod JSON obecnej</button>
-                <button class="btn btn-primary" onclick="downloadJSON()">💾 Pobierz plik</button>
+                <button class="btn btn-primary" id="downloadBtn" onclick="downloadJSON()">💾 Pobierz plik</button>
             </div>
         </div>
 
         <div id="editorContainer" style="display:none;">
             <div class="card">
                 <div class="grid-layout">
-                    <div class="field"><label>Tytuł</label><input type="text" id="edit-title" oninput="save()"></div>
-                    <div class="field"><label>Artysta</label><input type="text" id="edit-artist" oninput="save()"></div>
+                    <div class="field"><label for="edit-title">Tytuł</label><input type="text" id="edit-title" oninput="save()"></div>
+                    <div class="field"><label for="edit-artist">Artysta</label><input type="text" id="edit-artist" oninput="save()"></div>
                     <div class="field">
-                        <label>Wokal (Vocal Type)</label>
+                        <label for="edit-vocal">Wokal (Vocal Type)</label>
                         <select id="edit-vocal" onchange="save()">
                             <option value="male">Male (Męski)</option>
                             <option value="female">Female (Żeński)</option>
@@ -177,13 +733,13 @@
                 </div>
 
                 <div class="grid-layout">
-                    <div class="field"><label>Gatunek (Genre)</label><input type="text" id="edit-genre" oninput="save()"></div>
-                    <div class="field"><label>Tonacja (Key)</label><input type="text" id="edit-key" oninput="save()"></div>
-                    <div class="field"><label>Tempo (bpm)</label><input type="text" id="edit-bpm" oninput="save()"></div>
+                    <div class="field"><label for="edit-genre">Gatunek (Genre)</label><input type="text" id="edit-genre" oninput="save()"></div>
+                    <div class="field"><label for="edit-key">Tonacja (Key)</label><input type="text" id="edit-key" oninput="save()"></div>
+                    <div class="field"><label for="edit-bpm">Tempo (bpm)</label><input type="text" id="edit-bpm" oninput="save()"></div>
                 </div>
 
                 <div class="field">
-                    <label>Akordy (Chords)</label>
+                    <label for="edit-chords">Akordy (Chords)</label>
                     <textarea id="edit-chords" rows="4" oninput="save()" placeholder="Wpisz akordy... (opisy w { } są pomijane przy transpozycji)"></textarea>
                     <div class="transpose-controls">
                         <button type="button" class="btn btn-outline" onclick="changeTrans(-1)">&#8722;</button>
@@ -198,24 +754,74 @@
                         <pre id="preview-chords" style="margin:0; white-space:pre-wrap;"></pre>
                     </div>
                 </div>
-                
+
                 <div class="field">
-                    <label>Notatki prywatne (Notes)</label>
+                    <label for="edit-notes">Notatki prywatne (Notes)</label>
                     <textarea id="edit-notes" rows="2" oninput="save()" placeholder="Wpisz notatki..."></textarea>
                 </div>
-                
+
                 <button class="btn btn-danger" onclick="deleteSong()">🗑️ Usuń ten utwór</button>
+            </div>
+
+            <!-- NOWA SEKCJA: Zapis nutowy / obrazki -->
+            <div class="card" id="sheetSection">
+                <div class="card-header">
+                    <h3>🎼 Zapis nutowy / obrazki <span style="font-weight:500; color:var(--text-muted); font-size:12px;">(pole <code>image</code>)</span></h3>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addSlugFromTitle()" title="Utwórz nazwę pliku na podstawie tytułu utworu">✨ Z tytułu</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('sheetFileInput').click()">📁 Z dysku</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openRepoImagesPicker()">🌐 Pliki z repo</button>
+                        <input type="file" id="sheetFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.svg,.gif" multiple style="display:none" onchange="handleLocalImageFiles(this.files, false); this.value='';">
+                    </div>
+                </div>
+
+                <div class="sheet-add-row">
+                    <input type="text" id="edit-image-input" placeholder="Wpisz nazwę (np. cicha-noc), ścieżkę (nuty/strona.png), URL lub kilka po przecinku..." onkeydown="if(event.key==='Enter'){event.preventDefault();addImageFromInput();}">
+                    <button type="button" class="btn btn-primary" onclick="addImageFromInput()">+ Dodaj</button>
+                </div>
+
+                <div class="sheet-options-row">
+                    <label class="checkbox-inline" title="Pasuje do koledy.json i 3_2.html (odtwarzacz sam próbuje .png, a potem .jpg)">
+                        <input type="checkbox" id="sheetStripExt" checked onchange="localStorage.setItem('sheetStripExt', this.checked ? '1' : '0')">
+                        Bez rozszerzenia dla PNG/JPG (jak w <code>koledy.json</code>)
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="clearAllSheetImages()" id="btnClearSheets" style="display:none;">Wyczyść wszystkie nuty</button>
+                </div>
+
+                <div id="sheetDropzone" class="sheet-dropzone" tabindex="0" onclick="document.getElementById('sheetFileInput').click()" title="Kliknij, przeciągnij pliki lub wklej zrzut ekranu (Ctrl+V)">
+                    <strong>Przeciągnij obrazki nut tutaj</strong>, kliknij aby wybrać z dysku lub wklej zrzut (<code>Ctrl+V</code>) — zobaczysz od razu podgląd lokalny, a do JSON trafi czysta nazwa pliku.
+                </div>
+
+                <div id="sheetGrid" class="sheet-grid"></div>
+
+                <div class="sheet-json-bar">
+                    <strong>Wartość w JSON:</strong> <span id="sheetJsonPreview">brak pola "image"</span>
+                </div>
+
+                <details class="sheet-settings">
+                    <summary>⚙️ Ustawienia podglądu i folderu repo</summary>
+                    <div class="sheet-settings-inner">
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="sheetPreviewBase">Bazowy URL podglądu</label>
+                            <input type="text" id="sheetPreviewBase" placeholder="https://raw.githubusercontent.com/psychodem-lab/muzyka/main/" oninput="onPreviewSettingsChange()">
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="sheetRepoFolder">Domyślny folder w repo</label>
+                            <input type="text" id="sheetRepoFolder" placeholder="akordy" oninput="onPreviewSettingsChange()">
+                        </div>
+                    </div>
+                </details>
             </div>
 
             <div class="field">
                 <label>Edytor tekstu (Lyrics)</label>
                 <div class="editor-wrap">
                     <div class="toolbar">
-                        <button onclick="cmd('bold')">B</button>
-                        <button onclick="cmd('italic')">I</button>
-                        <button style="color:var(--accent-red)" onclick="cmd('foreColor', '#e74c3c')">REFREN</button>
-                        <button onclick="cmd('foreColor', '#3d4a4f')">TEKST</button>
-                        <button onclick="cmd('insertHTML', '<p><br></p>')">AKAPIT</button>
+                        <button type="button" onclick="cmd('bold')">B</button>
+                        <button type="button" onclick="cmd('italic')">I</button>
+                        <button type="button" style="color:var(--accent-red)" onclick="cmd('foreColor', '#e74c3c')">REFREN</button>
+                        <button type="button" onclick="cmd('foreColor', '#3d4a4f')">TEKST</button>
+                        <button type="button" onclick="cmd('insertHTML', '<p><br></p>')">AKAPIT</button>
                     </div>
                     <div id="lyrics-editor" contenteditable="true" oninput="save()"></div>
                 </div>
@@ -227,57 +833,388 @@
         </div>
     </main>
 
-    <div id="codeModal">
+    <!-- Modal JSON -->
+    <div id="codeModal" class="modal-overlay" onclick="if(event.target===this) closeModal('codeModal')">
         <div class="modal-inner">
-            <div style="padding:20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-                <strong style="color:white">Live JSON Data</strong>
+            <div class="modal-head">
+                <strong id="codeModalTitle">Live JSON Data</strong>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="btn btn-primary" onclick="copyCode()">📋 Kopiuj KOD</button>
-                    <button class="btn btn-secondary" onclick="applyCode()">💾 Zastosuj edycję</button>
-                    <button class="btn btn-outline" onclick="document.getElementById('codeModal').style.display='none'">Zamknij</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="copyCode()">📋 Kopiuj KOD</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="applyCode()">💾 Zastosuj edycję</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('codeModal')">Zamknij</button>
                 </div>
             </div>
-            <pre id="jsonViewer" contenteditable="true" spellcheck="false" style="white-space:pre-wrap; outline:none;"></pre>
+            <pre id="jsonViewer" contenteditable="true" spellcheck="false"></pre>
         </div>
     </div>
 
+    <!-- Modal powiększenia obrazka -->
+    <div id="imageModal" class="modal-overlay" onclick="if(event.target===this) closeModal('imageModal')">
+        <div class="modal-inner">
+            <div class="modal-head">
+                <strong id="imageModalTitle">Podgląd zapisu nutowego</strong>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('imageModal')">Zamknij</button>
+            </div>
+            <div class="lightbox-body">
+                <img id="imageModalImg" src="" alt="Podgląd zapisu nutowego">
+                <div id="imageModalMeta"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal przeglądarki plików w repozytorium -->
+    <div id="repoImagesModal" class="modal-overlay" onclick="if(event.target===this) closeModal('repoImagesModal')">
+        <div class="modal-inner" style="height:85vh;">
+            <div class="modal-head">
+                <strong>🌐 Obrazy w repozytorium GitHub</strong>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('repoImagesModal')">Zamknij</button>
+            </div>
+            <div class="repo-picker-toolbar">
+                <input type="text" id="repoFolderInput" placeholder="Folder w repo (np. akordy)" onkeydown="if(event.key==='Enter') fetchRepoImages()">
+                <button type="button" class="btn btn-primary btn-sm" onclick="fetchRepoImages()">Odśwież listę</button>
+                <input type="text" id="repoImagesSearch" placeholder="Filtruj po nazwie..." oninput="renderRepoImagesGrid()">
+            </div>
+            <div class="repo-picker-body">
+                <div id="repoImagesStatus" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;"></div>
+                <div id="repoImagesGrid" class="repo-picker-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
 <script>
+    const DEFAULT_REPO_BASE = 'https://raw.githubusercontent.com/psychodem-lab/muzyka/main/';
+    const DEFAULT_REPO_FOLDER = 'akordy';
+
     let songs = [];
     let currentIdx = -1;
-    let editSingleIdx = null; // null = edycja całej bazy, inaczej index pojedynczej piosenki
+    let editSingleIdx = null;
+    let currentFileName = localStorage.getItem('songStudio_fileName') || 'songs_db.json';
+    let sheetFilter = 'all';
+    let toastTimer = null;
+
+    // Tymczasowe podglądy lokalnych plików (nie trafiają do JSON!)
+    const localPreviewMap = new Map();
+    let repoImagesCache = [];
+    let repoImagesFolderCurrent = DEFAULT_REPO_FOLDER;
+
+    function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, duration = 2800) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+
+    function getPreviewBaseUrl() {
+        const raw = (localStorage.getItem('sheetPreviewBase') ?? DEFAULT_REPO_BASE).trim();
+        if (!raw) return '';
+        return raw.endsWith('/') ? raw : raw + '/';
+    }
+
+    function getDefaultRepoFolder() {
+        return (localStorage.getItem('sheetRepoFolder') || DEFAULT_REPO_FOLDER).trim().replace(/^\/+|\/+$/g, '') || DEFAULT_REPO_FOLDER;
+    }
+
+    function onPreviewSettingsChange() {
+        localStorage.setItem('sheetPreviewBase', document.getElementById('sheetPreviewBase').value.trim());
+        localStorage.setItem('sheetRepoFolder', document.getElementById('sheetRepoFolder').value.trim());
+        if (currentIdx !== -1) renderSheetSection();
+    }
+
+    function updateFileNameUI() {
+        const btn = document.getElementById('downloadBtn');
+        const lbl = document.getElementById('currentFileLabel');
+        if (btn) btn.textContent = `💾 Pobierz (${currentFileName})`;
+        if (lbl) lbl.textContent = currentFileName;
+    }
+
+    function setCurrentFileName(name) {
+        currentFileName = name || 'songs_db.json';
+        localStorage.setItem('songStudio_fileName', currentFileName);
+        updateFileNameUI();
+    }
 
     window.onload = () => {
+        // Przywrócenie ustawień sekcji nut
+        const savedStrip = localStorage.getItem('sheetStripExt');
+        document.getElementById('sheetStripExt').checked = savedStrip !== '0';
+        document.getElementById('sheetPreviewBase').value = localStorage.getItem('sheetPreviewBase') ?? DEFAULT_REPO_BASE;
+        document.getElementById('sheetRepoFolder').value = getDefaultRepoFolder();
+        updateFileNameUI();
+
         const saved = localStorage.getItem('songStudio_data');
         if (saved) {
-            songs = JSON.parse(saved);
-            renderList();
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed)) songs = parsed;
+            } catch (e) {
+                console.error('Błąd odczytu localStorage:', e);
+                showToast('Nie udało się odczytać zapisanej bazy z pamięci przeglądarki.');
+            }
         }
+        renderList();
+        setupSheetDropzone();
     };
 
+    // Skróty klawiaturowe
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            ['codeModal', 'imageModal', 'repoImagesModal'].forEach(closeModal);
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            if (currentIdx !== -1) {
+                e.preventDefault();
+                save();
+                showToast('Zapisano w pamięci przeglądarki (pamiętaj o pobraniu JSON).');
+            }
+        }
+    });
+
+    // Globalne wklejenie obrazu (Ctrl+V), gdy kursor nie jest w polu tekstowym
+    document.addEventListener('paste', e => {
+        if (currentIdx === -1) return;
+        const active = document.activeElement;
+        const inTextField = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+        const insideDrop = active && active.id === 'sheetDropzone';
+        if (inTextField && !insideDrop) return;
+        const files = extractImagesFromClipboard(e);
+        if (files.length) {
+            e.preventDefault();
+            handleLocalImageFiles(files, true);
+        }
+    });
+
+    function extractImagesFromClipboard(e) {
+        const items = e.clipboardData?.items;
+        if (!items) return [];
+        const imgs = [];
+        for (const item of items) {
+            if (item.type && item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) imgs.push(file);
+            }
+        }
+        return imgs;
+    }
+
+    function setupSheetDropzone() {
+        const dz = document.getElementById('sheetDropzone');
+        if (!dz) return;
+        ['dragenter', 'dragover'].forEach(evt => {
+            dz.addEventListener(evt, e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dz.classList.add('dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+            dz.addEventListener(evt, e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dz.classList.remove('dragover');
+            });
+        });
+        dz.addEventListener('drop', e => {
+            if (e.dataTransfer?.files?.length) {
+                handleLocalImageFiles(e.dataTransfer.files, false);
+            }
+        });
+        dz.addEventListener('paste', e => {
+            const files = extractImagesFromClipboard(e);
+            if (files.length) {
+                e.preventDefault();
+                handleLocalImageFiles(files, true);
+            }
+        });
+    }
+
     document.getElementById('fileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-            songs = JSON.parse(reader.result);
-            renderList();
-            persist();
+            try {
+                const parsed = JSON.parse(reader.result);
+                if (!Array.isArray(parsed)) throw new Error('Plik JSON musi zawierać tablicę utworów.');
+                songs = parsed;
+                currentIdx = -1;
+                document.getElementById('editorContainer').style.display = 'none';
+                document.getElementById('viewTitle').textContent = file.name;
+                setCurrentFileName(file.name);
+                renderList();
+                persist();
+                showToast(`Wczytano ${songs.length} utworów z „${file.name}”.`);
+            } catch (err) {
+                alert('Błąd wczytywania pliku JSON:\n' + err.message);
+            }
         };
-        reader.readAsText(e.target.files[0]);
+        reader.readAsText(file);
     });
+
+    function notesToText(n) {
+        if (!n) return '';
+        return Array.isArray(n) ? n.join('\n') : String(n);
+    }
+
+    function getSongImages(imgField) {
+        if (!imgField) return [];
+        const arr = Array.isArray(imgField) ? imgField : String(imgField).split(',');
+        return arr.map(s => String(s).trim()).filter(Boolean);
+    }
+
+    function writeSongImages(song, list) {
+        const clean = list.map(s => String(s).trim()).filter(Boolean);
+        if (clean.length === 0) delete song.image;
+        else if (clean.length === 1) song.image = clean[0];
+        else song.image = clean;
+    }
+
+    function slugify(str) {
+        const plMap = {
+            'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+            'Ą': 'a', 'Ć': 'c', 'Ę': 'e', 'Ł': 'l', 'Ń': 'n', 'Ó': 'o', 'Ś': 's', 'Ź': 'z', 'Ż': 'z'
+        };
+        return String(str || '')
+            .replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, ch => plMap[ch] || ch)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+
+    function previewKey(song, rawName) {
+        const sid = song?.id || `idx_${currentIdx}`;
+        return `${sid}::${rawName}`;
+    }
+
+    function hasExtension(name) {
+        return /\.(png|jpe?g|webp|svg|gif)$/i.test(name);
+    }
+
+    function stripPngJpg(name) {
+        return name.replace(/\.(png|jpe?g)$/i, '');
+    }
+
+    function encodeRelPath(name) {
+        if (name.includes('/')) {
+            return name.split('/').map(seg => encodeURIComponent(seg)).join('/');
+        }
+        return `akordy/${encodeURIComponent(name)}`;
+    }
+
+    function expectedRepoPath(rawName) {
+        if (/^https?:\/\//i.test(rawName)) return 'Zewnętrzny adres URL';
+        if (/^data:/i.test(rawName)) return 'UWAGA: data: URI nie działa w 3_2.html — użyj nazwy pliku lub URL https://';
+        const withFolder = rawName.includes('/') ? rawName : `akordy/${rawName}`;
+        return hasExtension(rawName) ? withFolder : `${withFolder}.png (lub .jpg)`;
+    }
+
+    function buildPreviewCandidates(song, rawName) {
+        const local = localPreviewMap.get(previewKey(song, rawName));
+        if (local) return [{ url: local.url, kind: 'local', fileName: local.fileName, fromPaste: local.fromPaste }];
+        if (/^data:/i.test(rawName)) return [{ url: rawName, kind: 'data' }];
+        if (/^https?:\/\//i.test(rawName)) return [{ url: rawName, kind: 'url' }];
+
+        const rel = encodeRelPath(rawName);
+        const base = getPreviewBaseUrl();
+        const list = [];
+        const exts = hasExtension(rawName) ? [''] : ['.png', '.jpg'];
+
+        if (base) {
+            exts.forEach(ext => list.push({ url: base + rel + ext, kind: 'repo' }));
+        }
+        exts.forEach(ext => list.push({ url: rel + ext, kind: 'relative' }));
+
+        const seen = new Set();
+        return list.filter(c => {
+            if (seen.has(c.url)) return false;
+            seen.add(c.url);
+            return true;
+        });
+    }
+
+    function setSheetFilter(mode) {
+        sheetFilter = mode;
+        document.getElementById('filterAllBtn').classList.toggle('active', mode === 'all');
+        document.getElementById('filterWithSheetBtn').classList.toggle('active', mode === 'with');
+        document.getElementById('filterNoSheetBtn').classList.toggle('active', mode === 'without');
+        renderList();
+    }
 
     function renderList() {
         const query = document.getElementById('searchInput').value.toLowerCase();
         const list = document.getElementById('songList');
         list.innerHTML = '';
 
+        let withSheetCount = 0;
+        let visibleCount = 0;
+
         songs.forEach((s, i) => {
-            if (s.title.toLowerCase().includes(query) || s.artist.toLowerCase().includes(query)) {
-                const item = document.createElement('div');
-                item.className = `song-item ${i == currentIdx ? 'active' : ''}`;
-                item.innerHTML = `<span class="t">${s.title || '---'}</span><span class="a">${s.artist || '---'}</span>`;
-                item.onclick = () => load(i);
-                list.appendChild(item);
-            }
+            const imgs = getSongImages(s.image);
+            if (imgs.length > 0) withSheetCount++;
+
+            const title = (s.title || '').toLowerCase();
+            const artist = (s.artist || '').toLowerCase();
+            if (!title.includes(query) && !artist.includes(query)) return;
+            if (sheetFilter === 'with' && imgs.length === 0) return;
+            if (sheetFilter === 'without' && imgs.length > 0) return;
+
+            visibleCount++;
+            const item = document.createElement('div');
+            item.className = `song-item ${i === currentIdx ? 'active' : ''}`;
+            item.dataset.songIdx = String(i);
+            const badgeHtml = imgs.length > 0
+                ? `<span class="song-badge" title="Liczba obrazków / stron zapisu nutowego">🎼${imgs.length > 1 ? ' ' + imgs.length : ''}</span>`
+                : '';
+            item.innerHTML = `<div class="info"><span class="t">${escapeHtml(s.title || '---')}</span><span class="a">${escapeHtml(s.artist || '---')}</span></div>${badgeHtml}`;
+            item.onclick = () => load(i);
+            list.appendChild(item);
         });
+
+        const statsEl = document.getElementById('sheetStats');
+        if (statsEl) {
+            statsEl.textContent = `${visibleCount}/${songs.length} • 🎼 ${withSheetCount} z nutami`;
+        }
+    }
+
+    function updateActiveSidebarItem() {
+        if (currentIdx === -1) return;
+        const s = songs[currentIdx];
+        const imgs = getSongImages(s.image);
+        const activeItem = document.querySelector(`.song-item[data-song-idx="${currentIdx}"]`);
+        if (activeItem) {
+            activeItem.querySelector('.t').textContent = s.title || '---';
+            activeItem.querySelector('.a').textContent = s.artist || '---';
+            let badge = activeItem.querySelector('.song-badge');
+            if (imgs.length > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'song-badge';
+                    badge.title = 'Liczba obrazków / stron zapisu nutowego';
+                    activeItem.appendChild(badge);
+                }
+                badge.textContent = `🎼${imgs.length > 1 ? ' ' + imgs.length : ''}`;
+            } else if (badge) {
+                badge.remove();
+            }
+        }
+        const withSheetCount = songs.filter(x => getSongImages(x.image).length > 0).length;
+        const visibleCount = document.querySelectorAll('#songList .song-item').length;
+        const statsEl = document.getElementById('sheetStats');
+        if (statsEl) {
+            statsEl.textContent = `${visibleCount}/${songs.length} • 🎼 ${withSheetCount} z nutami`;
+        }
     }
 
     function load(index) {
@@ -285,7 +1222,7 @@
         const s = songs[index];
         if (!s.id) s.id = "song_" + Date.now();
         document.getElementById('editorContainer').style.display = 'block';
-        document.getElementById('viewTitle').textContent = s.title;
+        document.getElementById('viewTitle').textContent = s.title || 'Bez tytułu';
 
         document.getElementById('edit-title').value = s.title || "";
         document.getElementById('edit-artist').value = s.artist || "";
@@ -295,12 +1232,14 @@
         if (s.BPM !== undefined && s.bpm === undefined) { s.bpm = s.BPM; delete s.BPM; }
         document.getElementById('edit-bpm').value = s.bpm || "";
         document.getElementById('edit-chords').value = s.chords || "";
-        document.getElementById('edit-notes').value = s.notes || "";
+        document.getElementById('edit-notes').value = notesToText(s.notes);
         document.getElementById('lyrics-editor').innerHTML = s.lyrics || "";
+        document.getElementById('edit-image-input').value = "";
 
         transpose = 0;
         updateChordStyleButton();
         updateTransposePreview();
+        renderSheetSection();
         renderList();
     }
 
@@ -318,13 +1257,486 @@
         s.lyrics = document.getElementById('lyrics-editor').innerHTML;
 
         updateTransposePreview();
-        document.getElementById('viewTitle').textContent = s.title;
+        document.getElementById('viewTitle').textContent = s.title || 'Bez tytułu';
         persist();
-        const activeItem = document.querySelector('.song-item.active');
-        if(activeItem) {
-            activeItem.querySelector('.t').textContent = s.title;
-            activeItem.querySelector('.a').textContent = s.artist;
+        updateActiveSidebarItem();
+    }
+
+    // ===== Zarządzanie zapisami nutowymi =====
+    function renderSheetSection() {
+        if (currentIdx === -1) return;
+        const song = songs[currentIdx];
+        const imgs = getSongImages(song.image);
+        const grid = document.getElementById('sheetGrid');
+        const jsonPreview = document.getElementById('sheetJsonPreview');
+        const clearBtn = document.getElementById('btnClearSheets');
+
+        clearBtn.style.display = imgs.length ? 'inline-flex' : 'none';
+        if (imgs.length === 0) {
+            jsonPreview.textContent = '(brak pola "image")';
+            grid.innerHTML = `<div class="sheet-empty">Ta piosenka nie ma jeszcze przypisanych nut ani obrazków.</div>`;
+            return;
         }
+        jsonPreview.textContent = `"image": ${JSON.stringify(imgs.length === 1 ? imgs[0] : imgs)}`;
+
+        grid.innerHTML = '';
+        imgs.forEach((rawName, idx) => {
+            const card = document.createElement('div');
+            card.className = 'sheet-card';
+
+            const thumbWrap = document.createElement('div');
+            thumbWrap.className = 'sheet-thumb-wrap';
+            const badge = document.createElement('span');
+            badge.className = 'sheet-page-num';
+            badge.textContent = imgs.length > 1 ? `Str. ${idx + 1}` : 'Nuty';
+            thumbWrap.appendChild(badge);
+
+            const status = document.createElement('span');
+            status.className = 'sheet-status';
+            status.textContent = 'Ładowanie podglądu...';
+
+            const candidates = buildPreviewCandidates(song, rawName);
+            let tryIdx = 0;
+            const imgEl = document.createElement('img');
+            imgEl.alt = `Nuty: ${rawName}`;
+            imgEl.loading = 'lazy';
+
+            const loadCandidate = () => {
+                if (tryIdx >= candidates.length) {
+                    imgEl.remove();
+                    const miss = document.createElement('div');
+                    miss.className = 'sheet-thumb-missing';
+                    miss.innerHTML = `Brak podglądu pod adresem:<br><code>${escapeHtml(expectedRepoPath(rawName))}</code><br>Wrzuć plik do repo lub przeciągnij tutaj.`;
+                    thumbWrap.appendChild(miss);
+                    thumbWrap.style.cursor = 'default';
+                    status.className = 'sheet-status missing';
+                    status.textContent = 'Brak pliku w repo / lokalnie';
+                    return;
+                }
+                const c = candidates[tryIdx++];
+                imgEl.dataset.sourceKind = c.kind;
+                imgEl.dataset.loadedUrl = c.url;
+                imgEl.src = c.url;
+            };
+
+            imgEl.onload = () => {
+                const kind = imgEl.dataset.sourceKind;
+                if (kind === 'local') {
+                    const meta = localPreviewMap.get(previewKey(song, rawName));
+                    status.className = 'sheet-status local';
+                    status.textContent = meta?.fromPaste
+                        ? 'Wklejony obrazek (pobierz i wgraj do repo)'
+                        : 'Podgląd z dysku (wgraj plik do repo)';
+                } else if (kind === 'data') {
+                    status.className = 'sheet-status missing';
+                    status.textContent = 'UWAGA: format data: nie zadziała w 3_2.html';
+                } else if (kind === 'url') {
+                    status.className = 'sheet-status ok';
+                    status.textContent = 'Załadowano z URL';
+                } else if (kind === 'relative') {
+                    status.className = 'sheet-status ok';
+                    status.textContent = 'Załadowano z dysku lokalnego';
+                } else {
+                    status.className = 'sheet-status ok';
+                    status.textContent = 'Załadowano z repo';
+                }
+            };
+            imgEl.onerror = loadCandidate;
+            thumbWrap.onclick = () => {
+                if (imgEl.isConnected && imgEl.naturalWidth > 0) {
+                    openImageLightbox(imgEl.src, `${song.title || 'Nuty'} — ${rawName}`, `${imgEl.naturalWidth}×${imgEl.naturalHeight} px • ${expectedRepoPath(rawName)}`);
+                }
+            };
+            thumbWrap.appendChild(imgEl);
+            loadCandidate();
+
+            const body = document.createElement('div');
+            body.className = 'sheet-body';
+
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.className = 'sheet-name-input';
+            nameInput.value = rawName;
+            nameInput.title = 'Zmień nazwę pliku lub ścieżkę i naciśnij Enter';
+            nameInput.onchange = () => renameSheetImage(idx, nameInput.value);
+
+            const pathHint = document.createElement('div');
+            pathHint.className = 'sheet-path-hint';
+            pathHint.textContent = `Oczekiwana ścieżka: ${expectedRepoPath(rawName)}`;
+
+            const actions = document.createElement('div');
+            actions.className = 'sheet-actions';
+
+            const btnUp = document.createElement('button');
+            btnUp.type = 'button';
+            btnUp.className = 'btn btn-outline btn-sm btn-icon-only';
+            btnUp.textContent = '↑';
+            btnUp.title = 'Przesuń wyżej';
+            btnUp.disabled = idx === 0;
+            btnUp.onclick = () => moveSheetImage(idx, -1);
+
+            const btnDown = document.createElement('button');
+            btnDown.type = 'button';
+            btnDown.className = 'btn btn-outline btn-sm btn-icon-only';
+            btnDown.textContent = '↓';
+            btnDown.title = 'Przesuń niżej';
+            btnDown.disabled = idx === imgs.length - 1;
+            btnDown.onclick = () => moveSheetImage(idx, 1);
+
+            actions.append(btnUp, btnDown);
+
+            // Podpowiedź slug jeśli nazwa nie jest URL-em i różni się od czystego slugu
+            if (!/^https?:\/\//i.test(rawName) && !/^data:/i.test(rawName) && !rawName.includes('/')) {
+                const extMatch = rawName.match(/\.(png|jpe?g|webp|svg|gif)$/i);
+                const basePart = extMatch ? rawName.slice(0, -extMatch[0].length) : rawName;
+                const slugPart = slugify(basePart);
+                if (slugPart && slugPart !== basePart) {
+                    const btnSlug = document.createElement('button');
+                    btnSlug.type = 'button';
+                    btnSlug.className = 'btn btn-outline btn-sm';
+                    btnSlug.textContent = 'slug';
+                    btnSlug.title = `Zamień na: ${slugPart}${extMatch ? extMatch[0].toLowerCase() : ''}`;
+                    btnSlug.onclick = () => renameSheetImage(idx, slugPart + (extMatch ? extMatch[0].toLowerCase() : ''));
+                    actions.appendChild(btnSlug);
+                }
+            }
+
+            // Przycisk pobrania dla obrazka wklejonego ze schowka / wybranego z dysku
+            const localMeta = localPreviewMap.get(previewKey(song, rawName));
+            if (localMeta) {
+                const btnDl = document.createElement('button');
+                btnDl.type = 'button';
+                btnDl.className = 'btn btn-outline btn-sm';
+                btnDl.textContent = '⬇';
+                const dlExt = hasExtension(rawName) ? '' : '.png';
+                const suggestedFile = (rawName.includes('/') ? rawName.split('/').pop() : rawName) + dlExt;
+                btnDl.title = `Zapisz lokalnie jako ${suggestedFile}`;
+                btnDl.onclick = () => {
+                    const a = document.createElement('a');
+                    a.href = localMeta.url;
+                    a.download = suggestedFile;
+                    a.click();
+                };
+                actions.appendChild(btnDl);
+            }
+
+            const btnCopyPath = document.createElement('button');
+            btnCopyPath.type = 'button';
+            btnCopyPath.className = 'btn btn-outline btn-sm';
+            btnCopyPath.textContent = '📋';
+            btnCopyPath.title = 'Kopiuj nazwę / ścieżkę';
+            btnCopyPath.onclick = () => copyText(rawName, `Skopiowano: ${rawName}`);
+
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'btn btn-danger btn-sm btn-icon-only';
+            btnDel.textContent = '✕';
+            btnDel.title = 'Usuń ten zapis nutowy';
+            btnDel.onclick = () => removeSheetImage(idx);
+
+            actions.append(btnCopyPath, btnDel);
+            body.append(nameInput, pathHint, status, actions);
+            card.append(thumbWrap, body);
+            grid.appendChild(card);
+        });
+    }
+
+    function addImageFromInput() {
+        if (currentIdx === -1) return;
+        const input = document.getElementById('edit-image-input');
+        const entries = input.value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!entries.length) {
+            showToast('Wpisz nazwę pliku, ścieżkę lub URL.');
+            return;
+        }
+        const song = songs[currentIdx];
+        const list = getSongImages(song.image);
+        let added = 0;
+        entries.forEach(entry => {
+            if (/^data:/i.test(entry)) {
+                alert('Uwaga: obrazy wklejone jako Base64 (data:...) nie są obsługiwane przez odtwarzacz 3_2.html.\nUżyj nazwy pliku (np. cicha-noc), ścieżki lub linku https://.');
+            }
+            if (!list.includes(entry)) {
+                list.push(entry);
+                added++;
+            }
+        });
+        writeSongImages(song, list);
+        input.value = '';
+        persist();
+        renderSheetSection();
+        updateActiveSidebarItem();
+        if (added) showToast(`Dodano ${added} ${added === 1 ? 'zapis nutowy' : 'zapisy nutowe'}.`);
+        else showToast('Ten wpis już znajduje się na liście.');
+    }
+
+    function addSlugFromTitle() {
+        if (currentIdx === -1) return;
+        const song = songs[currentIdx];
+        const slug = slugify(document.getElementById('edit-title').value || song.title || '');
+        if (!slug) {
+            showToast('Najpierw wpisz tytuł piosenki.');
+            return;
+        }
+        const list = getSongImages(song.image);
+        if (list.includes(slug)) {
+            showToast(`„${slug}” już jest na liście.`);
+            return;
+        }
+        list.push(slug);
+        writeSongImages(song, list);
+        persist();
+        renderSheetSection();
+        updateActiveSidebarItem();
+        showToast(`Dodano „${slug}” (wrzuć plik ${slug}.png lub .jpg do akordy/).`);
+    }
+
+    function handleLocalImageFiles(fileList, isFromPaste) {
+        if (currentIdx === -1) return;
+        const files = Array.from(fileList || []).filter(f =>
+            (f.type && f.type.startsWith('image/')) || /\.(png|jpe?g|webp|svg|gif)$/i.test(f.name || '')
+        );
+        if (!files.length) {
+            showToast('Wybierz pliki graficzne (PNG, JPG, WebP, SVG, GIF).');
+            return;
+        }
+        const song = songs[currentIdx];
+        const stripExt = document.getElementById('sheetStripExt').checked;
+        const list = getSongImages(song.image);
+        const baseSlug = slugify(song.title || 'nuty') || 'nuty';
+
+        files.forEach(file => {
+            let entryName;
+            if (isFromPaste) {
+                let candidate = stripExt ? baseSlug : `${baseSlug}.png`;
+                let n = 2;
+                while (list.includes(candidate)) {
+                    candidate = stripExt ? `${baseSlug}-${n}` : `${baseSlug}-${n}.png`;
+                    n++;
+                }
+                entryName = candidate;
+            } else {
+                const rawFileName = file.name.trim();
+                entryName = stripExt ? stripPngJpg(rawFileName) : rawFileName;
+            }
+
+            const key = previewKey(song, entryName);
+            const prev = localPreviewMap.get(key);
+            if (prev?.url) URL.revokeObjectURL(prev.url);
+            const url = URL.createObjectURL(file);
+            localPreviewMap.set(key, { url, fileName: file.name || entryName, fromPaste: !!isFromPaste });
+
+            if (!list.includes(entryName)) {
+                list.push(entryName);
+            }
+        });
+
+        writeSongImages(song, list);
+        persist();
+        renderSheetSection();
+        updateActiveSidebarItem();
+        showToast(
+            isFromPaste
+                ? `Wklejono ${files.length} obraz — kliknij ⬇ na karcie, aby zapisać plik i wgrać do akordy/.`
+                : `Podpięto podgląd (${files.length}) — pamiętaj wgrać plik(i) do folderu w repo.`
+        );
+    }
+
+    function renameSheetImage(idx, newVal) {
+        if (currentIdx === -1) return;
+        const song = songs[currentIdx];
+        const list = getSongImages(song.image);
+        const trimmed = String(newVal || '').trim();
+        if (!trimmed) {
+            removeSheetImage(idx);
+            return;
+        }
+        const oldName = list[idx];
+        if (oldName === trimmed) return;
+
+        const oldKey = previewKey(song, oldName);
+        const newKey = previewKey(song, trimmed);
+        if (localPreviewMap.has(oldKey)) {
+            localPreviewMap.set(newKey, localPreviewMap.get(oldKey));
+            localPreviewMap.delete(oldKey);
+        }
+
+        list[idx] = trimmed;
+        const dedup = [...new Set(list)];
+        writeSongImages(song, dedup);
+        persist();
+        renderSheetSection();
+        updateActiveSidebarItem();
+    }
+
+    function moveSheetImage(idx, delta) {
+        if (currentIdx === -1) return;
+        const song = songs[currentIdx];
+        const list = getSongImages(song.image);
+        const target = idx + delta;
+        if (target < 0 || target >= list.length) return;
+        [list[idx], list[target]] = [list[target], list[idx]];
+        writeSongImages(song, list);
+        persist();
+        renderSheetSection();
+    }
+
+    function removeSheetImage(idx) {
+        if (currentIdx === -1) return;
+        const song = songs[currentIdx];
+        const list = getSongImages(song.image);
+        const removed = list.splice(idx, 1)[0];
+        const key = previewKey(song, removed);
+        if (localPreviewMap.has(key)) {
+            URL.revokeObjectURL(localPreviewMap.get(key).url);
+            localPreviewMap.delete(key);
+        }
+        writeSongImages(song, list);
+        persist();
+        renderSheetSection();
+        updateActiveSidebarItem();
+    }
+
+    function clearAllSheetImages() {
+        if (currentIdx === -1) return;
+        if (!confirm('Usunąć wszystkie przypisane zapisy nutowe z tego utworu?')) return;
+        const song = songs[currentIdx];
+        getSongImages(song.image).forEach(name => {
+            const key = previewKey(song, name);
+            if (localPreviewMap.has(key)) {
+                URL.revokeObjectURL(localPreviewMap.get(key).url);
+                localPreviewMap.delete(key);
+            }
+        });
+        delete song.image;
+        persist();
+        renderSheetSection();
+        updateActiveSidebarItem();
+    }
+
+    function openImageLightbox(src, title, meta) {
+        document.getElementById('imageModalTitle').textContent = title || 'Podgląd zapisu nutowego';
+        document.getElementById('imageModalImg').src = src;
+        document.getElementById('imageModalMeta').textContent = meta || '';
+        document.getElementById('imageModal').classList.add('open');
+    }
+
+    // ===== Przeglądarka plików graficznych z GitHub API =====
+    function parseGitHubRepoInfo() {
+        const base = getPreviewBaseUrl();
+        const m = base.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\//i);
+        if (m) return { owner: m[1], repo: m[2], branch: m[3] };
+        return { owner: 'psychodem-lab', repo: 'muzyka', branch: 'main' };
+    }
+
+    function openRepoImagesPicker() {
+        if (currentIdx === -1) {
+            showToast('Najpierw wybierz piosenkę z listy.');
+            return;
+        }
+        document.getElementById('repoFolderInput').value = getDefaultRepoFolder();
+        document.getElementById('repoImagesSearch').value = '';
+        document.getElementById('repoImagesModal').classList.add('open');
+        fetchRepoImages();
+    }
+
+    async function fetchRepoImages() {
+        const folder = document.getElementById('repoFolderInput').value.trim().replace(/^\/+|\/+$/g, '') || DEFAULT_REPO_FOLDER;
+        repoImagesFolderCurrent = folder;
+        const { owner, repo, branch } = parseGitHubRepoInfo();
+        const statusEl = document.getElementById('repoImagesStatus');
+        const gridEl = document.getElementById('repoImagesGrid');
+        statusEl.textContent = `Pobieranie listy z ${owner}/${repo}/${folder} (branch: ${branch})...`;
+        gridEl.innerHTML = '';
+
+        try {
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${folder.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`;
+            const res = await fetch(apiUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}${res.status === 404 ? ' (nie znaleziono folderu)' : ''}`);
+            const data = await res.json();
+            if (!Array.isArray(data)) throw new Error('Wskazana ścieżka nie jest folderem.');
+            repoImagesCache = data
+                .filter(item => item.type === 'file' && /\.(png|jpe?g|webp|svg|gif)$/i.test(item.name))
+                .sort((a, b) => a.name.localeCompare(b.name));
+            statusEl.textContent = `Znaleziono ${repoImagesCache.length} plików graficznych w folderze „${folder}/”.`;
+            renderRepoImagesGrid();
+        } catch (err) {
+            repoImagesCache = [];
+            statusEl.textContent = `Nie udało się pobrać listy plików: ${err.message}`;
+        }
+    }
+
+    function repoItemEntryValue(fileName, folder) {
+        const stripExt = document.getElementById('sheetStripExt').checked;
+        const cleanName = stripExt ? stripPngJpg(fileName) : fileName;
+        return folder === 'akordy' ? cleanName : `${folder}/${cleanName}`;
+    }
+
+    function renderRepoImagesGrid() {
+        const gridEl = document.getElementById('repoImagesGrid');
+        const term = document.getElementById('repoImagesSearch').value.toLowerCase();
+        const song = songs[currentIdx];
+        const attached = getSongImages(song?.image);
+        gridEl.innerHTML = '';
+
+        const filtered = repoImagesCache.filter(item => item.name.toLowerCase().includes(term));
+        if (!filtered.length) {
+            gridEl.innerHTML = `<div style="grid-column:1/-1; color:var(--text-muted); font-size:13px;">Brak pasujących plików.</div>`;
+            return;
+        }
+
+        filtered.forEach(item => {
+            const entryVal = repoItemEntryValue(item.name, repoImagesFolderCurrent);
+            const rawNoExt = repoImagesFolderCurrent === 'akordy' ? stripPngJpg(item.name) : `${repoImagesFolderCurrent}/${stripPngJpg(item.name)}`;
+            const rawWithExt = repoImagesFolderCurrent === 'akordy' ? item.name : `${repoImagesFolderCurrent}/${item.name}`;
+            const isAttached = attached.includes(entryVal) || attached.includes(rawNoExt) || attached.includes(rawWithExt);
+
+            const card = document.createElement('div');
+            card.className = `repo-file-card ${isAttached ? 'attached' : ''}`;
+
+            const thumb = document.createElement('div');
+            thumb.className = 'repo-file-thumb';
+            const img = document.createElement('img');
+            img.src = item.download_url;
+            img.alt = item.name;
+            img.loading = 'lazy';
+            thumb.appendChild(img);
+
+            const info = document.createElement('div');
+            info.className = 'repo-file-info';
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'repo-file-name';
+            nameDiv.textContent = item.name;
+            const sizeDiv = document.createElement('div');
+            sizeDiv.className = 'repo-file-size';
+            sizeDiv.textContent = `${Math.max(1, Math.round((item.size || 0) / 1024))} KB`;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `btn btn-sm ${isAttached ? 'btn-outline' : 'btn-primary'}`;
+            btn.style.marginTop = 'auto';
+            btn.textContent = isAttached ? '✓ Dodano (usuń)' : '+ Przypnij';
+            btn.onclick = () => {
+                const list = getSongImages(song.image);
+                if (isAttached) {
+                    const next = list.filter(x => x !== entryVal && x !== rawNoExt && x !== rawWithExt);
+                    writeSongImages(song, next);
+                    showToast(`Usunięto „${item.name}”.`);
+                } else {
+                    list.push(entryVal);
+                    writeSongImages(song, list);
+                    showToast(`Przypięto „${entryVal}”.`);
+                }
+                persist();
+                renderSheetSection();
+                updateActiveSidebarItem();
+                renderRepoImagesGrid();
+            };
+
+            info.append(nameDiv, sizeDiv, btn);
+            card.append(thumb, info);
+            gridEl.appendChild(card);
+        });
     }
 
     function addNewSong() {
@@ -332,33 +1744,36 @@
         songs.unshift(n);
         currentIdx = 0;
         load(0);
-        renderList();
+        persist();
     }
 
     function deleteSong() {
-        if(confirm("Usunąć trwale ten utwór?")) {
+        if (currentIdx === -1) return;
+        if (confirm("Usunąć trwale ten utwór?")) {
             songs.splice(currentIdx, 1);
             currentIdx = -1;
             document.getElementById('editorContainer').style.display = 'none';
+            document.getElementById('viewTitle').textContent = 'Wybierz piosenkę';
             renderList();
             persist();
         }
     }
 
     function clearDatabase() {
-        if(confirm("Czy na pewno usunąć WSZYSTKIE piosenki?\nPowstanie pusty plik JSON (operacja nieodwracalna).")) {
+        if (confirm("Czy na pewno usunąć WSZYSTKIE piosenki?\nPowstanie pusty plik JSON (operacja nieodwracalna).")) {
             songs = [];
             currentIdx = -1;
             document.getElementById('editorContainer').style.display = 'none';
+            document.getElementById('viewTitle').textContent = 'Baza wyczyszczona';
             renderList();
             persist();
         }
     }
 
     function persist() { localStorage.setItem('songStudio_data', JSON.stringify(songs)); }
-    function cmd(c, v=null) { document.execCommand(c, false, v); save(); }
+    function cmd(c, v = null) { document.execCommand(c, false, v); save(); }
 
-    // ===== Transpozycja (zgodna z index.html) =====
+    // ===== Transpozycja (zgodna z odtwarzaczem) =====
     const SCALE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
     let chordStyle = localStorage.getItem('chordStyle') || 'PL';
     let transpose = 0;
@@ -375,7 +1790,7 @@
             let newIdx = (idx + steps % 12 + 12) % 12;
             let res = SCALE[newIdx];
             if (chordStyle === 'PL') {
-                 if (res === 'B') res = 'H';
+                if (res === 'B') res = 'H';
                 else if (res === 'A#') res = 'B';
             } else {
                 if (res === 'A#') res = 'Bb';
@@ -385,8 +1800,6 @@
     }
 
     function transposeText(str, steps) {
-        // Tekst w nawiasach klamrowych { } jest pomijany przy transpozycji (np. {ref}, {rff#:});
-        // nawiasy są ukrywane w widoku, ale zachowane w danych źródłowych
         return str.split(/(\{[^}]*\})/).map(seg => {
             if (seg.startsWith('{') && seg.endsWith('}')) return seg.slice(1, -1);
             return seg.replace(/([a-gA-G][#b]?[\w\d\/#\-]*|[hH][\w\d\/#\-]*)/g, m => transChord(m, steps));
@@ -408,8 +1821,6 @@
     function changeTrans(v) { transpose += v; updateTransposePreview(); }
     function resetTrans() { transpose = 0; updateTransposePreview(); }
 
-    // Transpozycja wypiekana w danych: przetwarza tekst poza { }, ale zachowuje nawiasy { }
-    // (tak by opisy jak {ref} pozostały nietknięte i chronione przy kolejnych transpozycjach)
     function transposeKeepBraces(str, steps) {
         return str.split(/(\{[^}]*\})/).map(seg => {
             if (seg.startsWith('{') && seg.endsWith('}')) return seg;
@@ -419,7 +1830,7 @@
 
     function applyTransposeToSong() {
         if (currentIdx === -1) return;
-        if (transpose === 0) { alert("Ustaw najpierw wartość transpozycji (+, −)."); return; }
+        if (transpose === 0) { showToast("Ustaw najpierw wartość transpozycji (+, −)."); return; }
         const s = songs[currentIdx];
         const steps = transpose;
         s.chords = transposeKeepBraces(s.chords || "", steps);
@@ -431,7 +1842,7 @@
         transpose = 0;
         updateTransposePreview();
         persist();
-        alert(`Zastosowano transpozycję (${steps > 0 ? '+' : ''}${steps}) do utworu „${s.title}”.\nPobierz plik JSON, by zapisać zmiany w bazie.`);
+        showToast(`Zastosowano transpozycję (${steps > 0 ? '+' : ''}${steps}) do „${s.title}”.`);
     }
 
     function updateTransposePreview() {
@@ -439,7 +1850,6 @@
         document.getElementById('preview-chords').textContent = transposeText(chords, transpose);
         document.getElementById('transpose-val').textContent = (transpose > 0 ? '+' : '') + transpose;
 
-        // Tekst: transponuj tylko akordy wewnątrz nawiasów [ ] (jak w index.html)
         const lyricsText = document.getElementById('lyrics-editor').textContent || "";
         const transposedLyrics = lyricsText.replace(/\[(.*?)\]/g, (m, c) => transposeText(c, transpose));
         document.getElementById('preview-lyrics').textContent = transposedLyrics;
@@ -447,36 +1857,41 @@
 
     function showCode() {
         editSingleIdx = null;
+        document.getElementById('codeModalTitle').textContent = `Live JSON Data — cała baza (${songs.length} utworów)`;
         document.getElementById('jsonViewer').textContent = JSON.stringify(songs, null, 2);
-        document.getElementById('codeModal').style.display = 'block';
+        document.getElementById('codeModal').classList.add('open');
     }
 
     function showCodeCurrent() {
-        if (currentIdx === -1) { alert("Najpierw wybierz piosenkę z listy."); return; }
+        if (currentIdx === -1) { showToast("Najpierw wybierz piosenkę z listy."); return; }
         editSingleIdx = currentIdx;
+        document.getElementById('codeModalTitle').textContent = `JSON — „${songs[currentIdx].title || 'bez tytułu'}”`;
         document.getElementById('jsonViewer').textContent = JSON.stringify(songs[currentIdx], null, 2);
-        document.getElementById('codeModal').style.display = 'block';
+        document.getElementById('codeModal').classList.add('open');
     }
 
-    function copyCode() {
-        const code = document.getElementById('jsonViewer').textContent;
+    function copyText(text, successMsg = "Skopiowano do schowka.") {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(code).then(
-                () => alert("Skopiowano kod do schowka."),
-                () => fallbackCopy(code)
+            navigator.clipboard.writeText(text).then(
+                () => showToast(successMsg),
+                () => fallbackCopy(text, successMsg)
             );
         } else {
-            fallbackCopy(code);
+            fallbackCopy(text, successMsg);
         }
     }
 
-    function fallbackCopy(text) {
+    function copyCode() {
+        copyText(document.getElementById('jsonViewer').textContent, "Skopiowano kod JSON do schowka.");
+    }
+
+    function fallbackCopy(text, successMsg) {
         const ta = document.createElement('textarea');
         ta.value = text;
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand('copy'); alert("Skopiowano kod do schowka."); }
-        catch (e) { alert("Nie udało się skopiować kodu."); }
+        try { document.execCommand('copy'); showToast(successMsg); }
+        catch (e) { alert("Nie udało się skopiować."); }
         document.body.removeChild(ta);
     }
 
@@ -494,7 +1909,7 @@
                 load(currentIdx);
                 editSingleIdx = null;
                 persist();
-                alert(`Zastosowano edycję do piosenki „${songs[currentIdx].title || 'bez tytułu'}”.`);
+                showToast(`Zastosowano edycję do „${songs[currentIdx].title || 'bez tytułu'}”.`);
                 return;
             }
 
@@ -504,23 +1919,25 @@
             document.getElementById('editorContainer').style.display = 'none';
             renderList();
             persist();
-            alert(`Zastosowano edycję kodu. Wczytano ${songs.length} utworów.`);
+            showToast(`Zastosowano edycję kodu. Wczytano ${songs.length} utworów.`);
         } catch (e) {
             alert("Błąd w składni JSON:\n" + e.message);
         }
     }
 
     function downloadJSON() {
-        const b = new Blob([JSON.stringify(songs, null, 2)], {type: 'application/json'});
+        const b = new Blob([JSON.stringify(songs, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(b);
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(b);
-        a.download = "songs_db.json";
+        a.href = url;
+        a.download = currentFileName || "songs_db.json";
         a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     async function loadFromRepo() {
         const file = document.getElementById('repoFile').value;
-        const baseUrl = `https://raw.githubusercontent.com/psychodem-lab/muzyka/main/`;
+        const baseUrl = getPreviewBaseUrl() || DEFAULT_REPO_BASE;
 
         if (file === 'all') {
             const files = ['piosenki.json', 'koledy.json', 'lukasz.json', 'ada.json'];
@@ -529,12 +1946,10 @@
 
             for (const f of files) {
                 try {
-                    const r = await fetch(baseUrl + f);
+                    const r = await fetch(baseUrl + f + '?_=' + Date.now(), { cache: 'no-store' });
                     if (!r.ok) throw new Error(`HTTP ${r.status}`);
                     const data = await r.json();
-                    if (Array.isArray(data)) {
-                        allSongs.push(...data);
-                    }
+                    if (Array.isArray(data)) allSongs.push(...data);
                 } catch (e) {
                     errors.push(`„${f}”: ${e.message}`);
                 }
@@ -543,25 +1958,31 @@
             songs = allSongs;
             currentIdx = -1;
             document.getElementById('editorContainer').style.display = 'none';
+            setCurrentFileName('songs_db.json');
             renderList();
             persist();
 
             let msg = `Wczytano ${songs.length} piosenek ze wszystkich plików JSON.`;
-            if (errors.length) msg += `\n\nBłędy:\n${errors.join('\n')}`;
-            alert(msg);
+            if (errors.length) {
+                alert(`${msg}\n\nBłędy:\n${errors.join('\n')}`);
+            } else {
+                showToast(msg);
+            }
             return;
         }
 
-        const url = baseUrl + file;
-        fetch(url)
+        const url = baseUrl + file + '?_=' + Date.now();
+        fetch(url, { cache: 'no-store' })
             .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
             .then(data => {
                 songs = Array.isArray(data) ? data : [];
                 currentIdx = -1;
                 document.getElementById('editorContainer').style.display = 'none';
+                document.getElementById('viewTitle').textContent = file;
+                setCurrentFileName(file);
                 renderList();
                 persist();
-                alert(`Wczytano ${songs.length} piosenek z „${file}”.`);
+                showToast(`Wczytano ${songs.length} piosenek z „${file}”.`);
             })
             .catch(e => alert(`Błąd pobierania „${file}” z repozytorium:\n${e.message}`));
     }
