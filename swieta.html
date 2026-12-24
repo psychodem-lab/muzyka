@@ -40,6 +40,7 @@
   --glow:rgba(232,191,90,.16);
   --snow-color:rgba(184,137,32,.32);
   --lyrics-font-size:20px;
+  --lyrics-line-height:1.35;
   --bar-h:60px;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   --font-serif:"Playfair Display",Georgia,"Times New Roman",serif;
@@ -85,13 +86,22 @@ body.dark-mode{
 }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;
+}
 body{
   margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  overscroll-behavior:none;
   font-family:var(--font);
   background:var(--bg-body);
   color:var(--text-main);
-  overflow:hidden;
   transition:background-color .25s,color .25s;
   -webkit-tap-highlight-color:transparent;
 }
@@ -135,11 +145,13 @@ body.no-snow #snow-layer{display:none}
 }
 
 #app-container{
+  position:fixed;
+  inset:0;
   display:flex;
-  height:100vh;
-  height:100dvh;
-  width:100vw;
-  position:relative;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  overscroll-behavior-x:none;
   padding-top:3px;
 }
 #sidebar{
@@ -149,15 +161,19 @@ body.no-snow #snow-layer{display:none}
   flex-direction:column;
   background:var(--bg-sidebar);
   border-right:1px solid var(--border-color);
-  padding:calc(14px + env(safe-area-inset-top)) 14px 0 calc(14px + env(safe-area-inset-left));
+  padding:calc(12px + env(safe-area-inset-top)) 14px 0 calc(14px + env(safe-area-inset-left));
   z-index:20;
-  transition:transform .3s ease;
+  overflow:hidden;
+  touch-action:pan-y;
+  overscroll-behavior:contain;
+  transition:transform .28s ease;
 }
 body.fullscreen-mode #sidebar{display:none!important}
 #main-content{
   flex:1;
   min-width:0;
   overflow-y:auto;
+  overflow-x:hidden;
   background:var(--bg-main);
   position:relative;
   z-index:10;
@@ -241,7 +257,7 @@ body.dark-mode .btn-toggle.is-on .t-pill{
   display:flex;
   gap:6px;
   align-items:center;
-  margin-bottom:12px;
+  margin-bottom:10px;
 }
 .brand{
   display:flex;
@@ -305,7 +321,7 @@ body.dark-mode .brand-badge{
   grid-template-columns:repeat(3,1fr);
   gap:4px;
   padding:4px;
-  margin-bottom:10px;
+  margin-bottom:8px;
   background:var(--surface-2);
   border-radius:var(--r-m);
   border:1px solid var(--border-color);
@@ -339,7 +355,7 @@ body.dark-mode .segmented button.active{color:var(--accent-gold)}
 }
 #search{
   width:100%;
-  min-height:44px;
+  min-height:42px;
   padding:0 40px 0 38px;
   border:1px solid var(--border-color);
   border-radius:999px;
@@ -392,6 +408,8 @@ body.dark-mode .segmented button.active{color:var(--accent-gold)}
   margin:0 -14px;
   padding:0 0 calc(16px + env(safe-area-inset-bottom));
   overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
   flex:1;
 }
 #song-list li{
@@ -399,8 +417,8 @@ body.dark-mode .segmented button.active{color:var(--accent-gold)}
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  min-height:60px;
-  padding:9px 8px 9px 17px;
+  min-height:50px;
+  padding:6px 8px 6px 17px;
   cursor:pointer;
   border-left:3px solid transparent;
   border-bottom:1px solid var(--border-color);
@@ -430,24 +448,25 @@ body.dark-mode .segmented button.active{color:var(--accent-gold)}
 .song-meta b{
   font-weight:650;
   font-size:15.5px;
-  line-height:1.3;
+  line-height:1.22;
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
 }
 .song-meta small{
   font-size:12.5px;
+  line-height:1.25;
   color:var(--muted);
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
-  margin-top:2px;
+  margin-top:1px;
 }
 .fav-star{
   display:grid;
   place-items:center;
-  width:42px;
-  height:42px;
+  width:40px;
+  height:40px;
   flex:none;
   color:var(--border-color);
   font-size:17px;
@@ -466,12 +485,13 @@ body.dark-mode .segmented button.active{color:var(--accent-gold)}
   display:none;
   align-items:center;
   gap:6px;
-  min-height:60px;
+  min-height:58px;
   padding:6px calc(10px + env(safe-area-inset-right)) 6px 10px;
   padding-top:calc(6px + env(safe-area-inset-top));
   background:var(--bg-sidebar);
   border-bottom:1px solid var(--border-color);
   overflow-x:auto;
+  touch-action:pan-x;
   transition:background-color .1s;
 }
 .control-group{
@@ -521,8 +541,9 @@ body.dark-mode #bar-font-val{color:var(--accent-gold)}
 /* widok kolędy */
 #song-capture-area{
   min-height:100%;
-  padding:clamp(22px,4.5vw,52px) clamp(18px,4.5vw,48px);
-  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+  padding:clamp(18px,4vw,46px) clamp(16px,4vw,44px);
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
   background:radial-gradient(ellipse 80% 42% at 50% 0%,var(--glow),transparent 70%),var(--bg-song-area);
   color:var(--text-song);
 }
@@ -531,19 +552,19 @@ body.center-lyrics #song-display{text-align:center}
 body.center-lyrics .notes-container{justify-content:center;text-align:left}
 body.center-lyrics .chords-container{text-align:left}
 
-.song-header{margin-bottom:24px}
+.song-header{margin-bottom:16px}
 .song-header h2{
   margin:0;
   font-family:var(--font-serif);
-  font-size:clamp(28px,5vw,46px);
-  line-height:1.18;
+  font-size:clamp(26px,4.8vw,44px);
+  line-height:1.15;
   letter-spacing:-.01em;
   font-weight:700;
   color:var(--text-song);
 }
 .song-header h4{
-  margin:8px 0 0;
-  font-size:16px;
+  margin:5px 0 0;
+  font-size:15.5px;
   font-weight:500;
   color:var(--muted);
 }
@@ -551,7 +572,7 @@ body.center-lyrics .chords-container{text-align:left}
   display:flex;
   align-items:center;
   gap:12px;
-  margin-top:16px;
+  margin-top:12px;
   color:var(--accent-gold);
   font-size:13px;
   opacity:.85;
@@ -568,15 +589,15 @@ body.center-lyrics .chords-container{text-align:left}
   display:flex;
   gap:12px;
   align-items:flex-start;
-  margin:18px 0;
-  padding:12px 16px;
+  margin:14px 0;
+  padding:10px 14px;
   background:color-mix(in srgb,var(--accent-gold) 10%,var(--surface-2));
   border-left:4px solid var(--accent-gold);
   border-radius:0 var(--r-m) var(--r-m) 0;
 }
 .notes-container>i{
   flex:none;
-  margin-top:.28em;
+  margin-top:.24em;
   font-size:calc(var(--lyrics-font-size)*.78);
   color:var(--text-notes);
 }
@@ -584,7 +605,7 @@ body.center-lyrics .chords-container{text-align:left}
   margin:0;
   min-width:0;
   font-size:calc(var(--lyrics-font-size)*.86);
-  line-height:1.55;
+  line-height:1.38;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
   color:var(--text-song);
@@ -592,9 +613,10 @@ body.center-lyrics .chords-container{text-align:left}
 
 /* panel akordów i akordy w tekście */
 .chords-container{
-  margin:18px 0;
-  padding:14px 18px;
+  margin:14px 0;
+  padding:12px 16px;
   overflow-x:auto;
+  touch-action:pan-x pan-y;
   background:var(--surface-2);
   border-left:4px solid var(--text-chords);
   border-radius:0 var(--r-m) var(--r-m) 0;
@@ -603,7 +625,7 @@ body.center-lyrics .chords-container{text-align:left}
   margin:0;
   font-family:var(--mono);
   font-size:calc(var(--lyrics-font-size)*.88);
-  line-height:1.6;
+  line-height:1.38;
   white-space:pre-wrap;
   color:var(--text-song);
 }
@@ -621,7 +643,7 @@ body.center-lyrics .chords-container{text-align:left}
 
 /* zapis nutowy / obrazki */
 .sheet-container{
-  margin:18px 0;
+  margin:14px 0;
   background:var(--surface-2);
   border:1px solid var(--border-color);
   border-radius:var(--r-m);
@@ -667,7 +689,7 @@ body.pin-top .pinned-block{
   max-height:46dvh;
   overflow-y:auto;
   overscroll-behavior:contain;
-  padding:10px 0 8px;
+  padding:8px 0;
   background:var(--bg-song-area);
   box-shadow:0 10px 14px -10px rgba(0,0,0,.35);
 }
@@ -675,14 +697,16 @@ body.pin-top .pinned-block>*{margin:0 0 8px}
 body.pin-top .pinned-block>*:last-child{margin-bottom:0}
 
 .lyrics-content{
-  margin-top:24px;
+  margin-top:16px;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
   font-size:var(--lyrics-font-size);
-  line-height:1.78;
+  line-height:var(--lyrics-line-height);
   color:var(--text-song);
-  letter-spacing:.005em;
 }
+.lyrics-content p{margin:0 0 .45em}
+.lyrics-content p:last-child{margin-bottom:0}
+
 .empty-state{
   display:grid;
   justify-items:center;
@@ -853,7 +877,7 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
   height:250px;
   font-family:var(--mono);
   font-size:14px;
-  line-height:1.5;
+  line-height:1.4;
   resize:vertical;
 }
 .editor-field textarea.notes-input{
@@ -888,10 +912,38 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
 /* układ mobilny */
 .mobile-only{display:none}
 @media (max-width:600px){
-  #sidebar{position:absolute;inset:3px 0 0 0;width:100%;border-right:0}
-  #main-content{position:absolute;inset:3px 0 0 0;width:100%;transform:translateX(100%);transition:transform .3s ease}
-  body.song-active #main-content{transform:none}
-  body.song-active #sidebar{transform:translateX(-100%)}
+  #sidebar{
+    position:absolute;
+    inset:3px 0 0 0;
+    width:100%;
+    border-right:0;
+    display:flex!important;
+    transform:translate3d(0,0,0);
+    visibility:visible;
+    pointer-events:auto;
+    will-change:transform;
+    transition:transform .28s ease;
+  }
+  #main-content{
+    position:absolute;
+    inset:3px 0 0 0;
+    width:100%;
+    transform:translate3d(100%,0,0);
+    visibility:hidden;
+    pointer-events:none;
+    will-change:transform;
+    transition:transform .28s ease,visibility 0s linear .28s;
+  }
+  body.song-active #main-content{
+    transform:translate3d(0,0,0);
+    visibility:visible;
+    pointer-events:auto;
+    transition:transform .28s ease,visibility 0s linear 0s;
+  }
+  body.song-active #sidebar{
+    transform:translate3d(-100%,0,0);
+    pointer-events:none;
+  }
   #btn-fullscreen-toggle{display:none!important}
   .mobile-only{display:inline-grid!important}
   #settings-menu{
@@ -904,8 +956,8 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
 /* druk */
 @media print{
   #sidebar,#controls-bar,#snow-layer,.floating-fullscreen-btn,.festive-stripe,#settings-menu,#chord-modal,#editor-modal{display:none!important}
-  body,#app-container,#main-content,#song-capture-area{
-    overflow:visible!important;height:auto!important;background:#fff!important;color:#000!important;padding:0!important;
+  html,body,#app-container,#main-content,#song-capture-area{
+    position:static!important;overflow:visible!important;height:auto!important;background:#fff!important;color:#000!important;padding:0!important;
   }
   .song-header h2,.lyrics-content{color:#000!important}
 }
@@ -1040,6 +1092,8 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         <div class="set-group">
             <div class="set-label">Rozmiar tekstu <span id="font-size-val">20px</span></div>
             <input type="range" id="font-size-slider" min="12" max="60" value="20" oninput="setFontSize(this.value)">
+            <div class="set-label">Odstęp między wierszami <span id="line-height-val">1.35</span></div>
+            <input type="range" id="line-height-slider" min="1.05" max="2.0" step="0.05" value="1.35" oninput="setLineHeight(this.value)">
             <button id="btn-toggle-chords" class="btn-toggle" onclick="toggleChordsDisplay()" aria-pressed="false">
                 <span class="t-label"><i class="fas fa-guitar"></i> Akordy w widoku</span>
                 <span class="t-pill">Wył.</span>
@@ -1121,6 +1175,7 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
     const DEFAULT_FONT_SIZE = 20;
     const MIN_FONT_SIZE = 12;
     const MAX_FONT_SIZE = 60;
+    const DEFAULT_LINE_HEIGHT = 1.35;
 
     let allSongs = [];
     let vocalFilter = '';
@@ -1144,6 +1199,7 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
     let centerLyrics = localStorage.getItem('koledy_center') === '1';
     let snowEnabled = localStorage.getItem('koledy_snow') !== '0';
     let currentFontSize = parseInt(localStorage.getItem('koledy_fontSize'), 10) || DEFAULT_FONT_SIZE;
+    let currentLineHeight = parseFloat(localStorage.getItem('koledy_lineHeight')) || DEFAULT_LINE_HEIGHT;
     let currentBPM = 120;
 
     let scrollInterval = null;
@@ -1164,6 +1220,8 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
 
     let touchStartX = 0;
     let touchStartY = 0;
+    let swipeStart = null;
+    let lastTap = { time: 0, x: 0, y: 0 };
     let initialPinchDist = -1;
 
     function safeReadArray(key) {
@@ -1193,6 +1251,14 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         if (pill) pill.textContent = isOn ? 'Wł.' : 'Wył.';
     }
 
+    function resetViewportScroll() {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollLeft = 0;
+        document.body.scrollLeft = 0;
+        const app = document.getElementById('app-container');
+        if (app) app.scrollLeft = 0;
+    }
+
     function plainTextForSearch(raw) {
         return String(raw || '')
             .replace(/\[[^\]]*\]/g, '')
@@ -1201,7 +1267,7 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
             .toLowerCase();
     }
 
-    /* Transpozycja i renderowanie akordów (zgodne z oryginałem) */
+    /* Transpozycja i renderowanie akordów */
     function transChord(chordStr, steps) {
         return chordStr.replace(/([a-gA-G][#b]?|[hH])/g, (match) => {
             const isLowercase = (match === match.toLowerCase());
@@ -1244,15 +1310,21 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         }).join('');
     }
 
-    /* Renderuje tekst z zachowaniem tagów/encji HTML z koledy.json */
+    /* Renderuje tekst z zachowaniem tagów/encji HTML bez podwójnych odstępów między wierszami */
     function formatLyrics(raw) {
         const source = String(raw || '').replace(/\r\n?/g, '\n');
+        const collapseHtmlNewlines = (txt) =>
+            txt.replace(/(<br\s*\/?>|<\/(?:div|p|h[1-6])>)[ \t]*\n/gi, '$1');
+
         if (showChords) {
-            return source.replace(/\[(.*?)\]/g, (m, c) => {
-                const tc = transposeText(c, transpose);
-                return `<span class="inline-chord" data-chord="${escapeHtml(tc)}" onclick="showChordInfo(event, this.dataset.chord)">${escapeHtml(tc)}</span>`;
-            });
+            return collapseHtmlNewlines(source)
+                .replace(/^\n+|\n+$/g, '')
+                .replace(/\[(.*?)\]/g, (m, c) => {
+                    const tc = transposeText(c, transpose);
+                    return `<span class="inline-chord" data-chord="${escapeHtml(tc)}" onclick="showChordInfo(event, this.dataset.chord)">${escapeHtml(tc)}</span>`;
+                });
         }
+
         const lines = source.split('\n');
         const out = [];
         for (const line of lines) {
@@ -1265,7 +1337,9 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
             if (visibleOnly === '') continue;
             out.push(stripped.replace(/[ \t]{2,}/g, ' ').replace(/^[ \t]+|[ \t]+$/g, ''));
         }
-        return out.join('\n').replace(/\n{3,}/g, '\n\n');
+        return collapseHtmlNewlines(out.join('\n'))
+            .replace(/\n{3,}/g, '\n\n')
+            .replace(/^\n+|\n+$/g, '');
     }
 
     function initSnow() {
@@ -1289,6 +1363,10 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+        if (history.state && history.state.view === 'song' && !document.body.classList.contains('song-active')) {
+            history.replaceState({ view: 'list' }, '');
+        }
+
         initSnow();
         applyPreferences();
 
@@ -1351,21 +1429,25 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         const captureArea = document.getElementById('song-capture-area');
         if (captureArea) {
             captureArea.addEventListener('dblclick', (e) => {
+                if (window.innerWidth <= 600) return;
                 if (e.target.closest('.inline-chord, .sheet-container')) return;
                 if (currentId) toggleFullscreen();
             });
-            let lastTapTime = 0;
             captureArea.addEventListener('touchend', (e) => {
+                if (window.innerWidth <= 600) return;
                 if (e.target.closest('.inline-chord, .sheet-container')) return;
                 if (!currentId || e.changedTouches.length > 1 || initialPinchDist > 0) return;
+                const t = e.changedTouches[0];
+                if (Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > 12) return;
                 const now = Date.now();
-                const tapLen = now - lastTapTime;
-                if (tapLen < 380 && tapLen > 0) {
+                const tapLen = now - lastTap.time;
+                const closeEnough = Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 35;
+                if (tapLen < 350 && tapLen > 0 && closeEnough) {
                     e.preventDefault();
                     toggleFullscreen();
-                    lastTapTime = 0;
+                    lastTap = { time: 0, x: 0, y: 0 };
                 } else {
-                    lastTapTime = now;
+                    lastTap = { time: now, x: t.clientX, y: t.clientY };
                 }
             }, { passive: false });
         }
@@ -1383,23 +1465,32 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
     });
 
     window.addEventListener('popstate', () => {
-        if (document.body.classList.contains('song-active')) backToList(false);
+        if (document.body.classList.contains('song-active')) {
+            backToList(false);
+        } else {
+            resetViewportScroll();
+        }
     });
 
     document.addEventListener('touchstart', e => {
         if (e.touches.length === 1) {
-            touchStartX = e.touches[0].screenX;
-            touchStartY = e.touches[0].screenY;
+            const t = e.touches[0];
+            touchStartX = t.clientX;
+            touchStartY = t.clientY;
+            const blocked = e.target.closest('input, textarea, select, #settings-menu, .overlay, #controls-bar, .chords-container');
+            swipeStart = blocked ? null : { x: t.clientX, y: t.clientY, time: Date.now() };
         } else if (e.touches.length === 2) {
+            swipeStart = null;
             initialPinchDist = Math.hypot(
                 e.touches[0].pageX - e.touches[1].pageX,
                 e.touches[0].pageY - e.touches[1].pageY
             );
         }
-    }, { passive: false });
+    }, { passive: true });
 
     document.addEventListener('touchmove', e => {
         if (e.touches.length === 2 && initialPinchDist > 0) {
+            swipeStart = null;
             e.preventDefault();
             const dist = Math.hypot(
                 e.touches[0].pageX - e.touches[1].pageX,
@@ -1414,19 +1505,34 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
     }, { passive: false });
 
     document.addEventListener('touchend', e => {
-        if (e.changedTouches.length === 1) {
-            const diffX = e.changedTouches[0].screenX - touchStartX;
-            const diffY = Math.abs(e.changedTouches[0].screenY - touchStartY);
-            if (Math.abs(diffX) > 85 && diffY < 90) {
-                if (diffX > 85 && document.body.classList.contains('song-active')) backToList();
-                else if (diffX < -85 && !document.body.classList.contains('song-active') && lastId) selectSong(lastId);
+        if (swipeStart && e.changedTouches.length === 1 && e.touches.length === 0) {
+            const t = e.changedTouches[0];
+            const diffX = t.clientX - swipeStart.x;
+            const diffY = Math.abs(t.clientY - swipeStart.y);
+            const elapsed = Date.now() - swipeStart.time;
+            if (elapsed < 650 && Math.abs(diffX) > 75 && diffY < 65 && Math.abs(diffX) > diffY * 1.6) {
+                const isSongOpen = document.body.classList.contains('song-active');
+                if (isSongOpen && diffX > 75) {
+                    backToList();
+                } else if (!isSongOpen && diffX < -75 && lastId) {
+                    selectSong(lastId);
+                }
             }
         }
+        if (e.touches.length === 0) {
+            swipeStart = null;
+            initialPinchDist = -1;
+        }
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', () => {
+        swipeStart = null;
         initialPinchDist = -1;
-    }, false);
+    }, { passive: true });
 
     function applyPreferences() {
         setFontSize(currentFontSize);
+        setLineHeight(currentLineHeight);
         document.body.classList.toggle('show-chords', showChords);
         document.body.classList.toggle('center-lyrics', centerLyrics);
         document.body.classList.toggle('no-snow', !snowEnabled);
@@ -1455,6 +1561,15 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         const btn = document.getElementById('btn-chord-style');
         if (btn) {
             btn.innerHTML = `<i class="fas fa-language"></i> Styl: ${chordStyle === 'PL' ? 'Polski (H)' : 'Angielski (B)'}`;
+        }
+    }
+
+    function updateFullscreenButton() {
+        const on = document.body.classList.contains('fullscreen-mode');
+        const btn = document.getElementById('btn-fullscreen-toggle');
+        if (btn) {
+            btn.innerHTML = on ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
+            btn.title = on ? 'Wyjdź z pełnego ekranu' : 'Pełny ekran';
         }
     }
 
@@ -1621,6 +1736,7 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         }
         updateView();
         renderList();
+        resetViewportScroll();
         document.getElementById('main-content').scrollTop = 0;
         if (!fromSync) broadcastState();
     }
@@ -1635,9 +1751,16 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
 
     function backToList(doPopState = true) {
         if (currentId) lastId = currentId;
+        if (document.body.classList.contains('fullscreen-mode')) {
+            document.body.classList.remove('fullscreen-mode');
+            updateFullscreenButton();
+        }
         document.body.classList.remove('song-active');
         stopAutoScroll();
         stopMetronome();
+        resetViewportScroll();
+        const listEl = document.getElementById('song-list');
+        if (listEl && !listEl.children.length) renderList();
         if (doPopState && history.state && history.state.view === 'song') history.back();
     }
 
@@ -1787,6 +1910,19 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         const barVal = document.getElementById('bar-font-val');
         if (barVal) barVal.textContent = num + 'px';
         localStorage.setItem('koledy_fontSize', String(num));
+    }
+
+    function setLineHeight(v) {
+        const parsed = parseFloat(v);
+        const num = Math.max(1.05, Math.min(2.0, Number.isFinite(parsed) ? parsed : DEFAULT_LINE_HEIGHT));
+        currentLineHeight = Math.round(num * 100) / 100;
+        const formatted = currentLineHeight.toFixed(2);
+        document.documentElement.style.setProperty('--lyrics-line-height', formatted);
+        const slider = document.getElementById('line-height-slider');
+        if (slider) slider.value = formatted;
+        const val = document.getElementById('line-height-val');
+        if (val) val.textContent = formatted;
+        localStorage.setItem('koledy_lineHeight', formatted);
     }
 
     function changeFontSize(delta) { setFontSize(currentFontSize + delta); }
@@ -1974,12 +2110,9 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
     }
 
     function toggleFullscreen() {
-        const on = document.body.classList.toggle('fullscreen-mode');
-        const btn = document.getElementById('btn-fullscreen-toggle');
-        if (btn) {
-            btn.innerHTML = on ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
-            btn.title = on ? 'Wyjdź z pełnego ekranu' : 'Pełny ekran';
-        }
+        if (window.innerWidth <= 600) return;
+        document.body.classList.toggle('fullscreen-mode');
+        updateFullscreenButton();
     }
 
     function toggleAdvancedSettings() {
@@ -2135,7 +2268,7 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         }
     }
 
-    /* Pełny edytor kolędy (zachowuje akordy, nuty i BPM) */
+    /* Pełny edytor kolędy */
     function closeEditor() {
         document.getElementById('editor-modal').style.display = 'none';
         editingId = null;
