@@ -505,15 +505,6 @@ body.dark-mode .segmented button.active{color:var(--accent-gold)}
   white-space:nowrap;
 }
 .control-group .btn-icon{width:36px;height:36px;font-size:13px;font-weight:700}
-#bar-font-val{
-  min-width:44px;
-  text-align:center;
-  font-size:13px;
-  font-weight:700;
-  font-variant-numeric:tabular-nums;
-  cursor:pointer;
-  color:var(--accent-pine);
-}
 #transpose-val{
   min-width:34px;
   text-align:center;
@@ -523,20 +514,18 @@ body.dark-mode .segmented button.active{color:var(--accent-gold)}
   cursor:pointer;
   color:var(--text-chords);
 }
-body.dark-mode #bar-font-val{color:var(--accent-gold)}
 .spacer{flex:1}
-#bar-sync-dot,.connection-dot{
+.connection-dot{
   display:inline-block;
   width:12px;
   height:12px;
   border-radius:50%;
   background:#c9424f;
   flex:none;
-  cursor:pointer;
-  margin:0 6px;
+  cursor:default;
+  margin:0 6px 0 0;
   box-shadow:0 0 0 3px var(--tint);
 }
-.connection-dot{margin:0 6px 0 0;cursor:default}
 
 /* widok kolędy */
 #song-capture-area{
@@ -1063,15 +1052,8 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
                 <span id="transpose-val" onclick="resetTrans()" title="Kliknij, aby wyzerować">0</span>
                 <button onclick="changeTrans(1)" class="btn-icon" title="Wyżej o półton" aria-label="Wyżej o półton"><i class="fas fa-plus"></i></button>
             </div>
-            <div class="control-group" role="group" aria-label="Rozmiar tekstu">
-                <button onclick="changeFontSize(-2)" class="btn-icon" title="Zmniejsz tekst" aria-label="Zmniejsz tekst">A−</button>
-                <span id="bar-font-val" onclick="resetFontSize()" title="Kliknij, aby przywrócić 20px">20px</span>
-                <button onclick="changeFontSize(2)" class="btn-icon" title="Powiększ tekst" aria-label="Powiększ tekst">A+</button>
-            </div>
             <button id="btn-scroll-toggle" onclick="toggleScroll()" class="btn-icon" title="Automatyczne przewijanie" aria-label="Automatyczne przewijanie"><i class="fas fa-play"></i></button>
-            <button id="btn-metro-toggle" onclick="toggleMetronome()" class="btn-icon chords-only" title="Metronom" aria-label="Metronom"><i class="fas fa-drum"></i></button>
             <button id="btn-theme-bar" onclick="toggleDarkMode()" class="btn-icon" title="Tryb nocny" aria-label="Tryb nocny"><i class="fas fa-moon"></i></button>
-            <span id="bar-sync-dot" onclick="onBarDotClick()" title="Status synchronizacji (kliknij, aby połączyć jako słuchacz)"></span>
             <div class="spacer"></div>
             <button class="btn-icon" onclick="openSettings(event)" title="Ustawienia" aria-label="Ustawienia"><i class="fas fa-cog"></i></button>
         </div>
@@ -1907,8 +1889,6 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         if (slider) slider.value = num;
         const val = document.getElementById('font-size-val');
         if (val) val.textContent = num + 'px';
-        const barVal = document.getElementById('bar-font-val');
-        if (barVal) barVal.textContent = num + 'px';
         localStorage.setItem('koledy_fontSize', String(num));
     }
 
@@ -2064,9 +2044,7 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
 
     function startMetronome() {
         isMetroActive = true;
-        const btn = document.getElementById('btn-metro-toggle');
         const controlsBar = document.getElementById('controls-bar');
-        if (btn) btn.style.color = 'var(--accent-success)';
         setToggleState('btn-metro-menu', true);
 
         const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -2102,9 +2080,7 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
         clearTimeout(metroFlashTimer);
         metroInterval = null;
         isMetroActive = false;
-        const btn = document.getElementById('btn-metro-toggle');
         const controlsBar = document.getElementById('controls-bar');
-        if (btn) btn.style.color = 'inherit';
         if (controlsBar) controlsBar.style.backgroundColor = '';
         setToggleState('btn-metro-menu', false);
     }
@@ -2240,20 +2216,7 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
             color = isMaster ? '#e8bf5a' : '#3fa376';
         }
         const dot1 = document.getElementById('conn-status-dot');
-        const dot2 = document.getElementById('bar-sync-dot');
         if (dot1) dot1.style.background = color;
-        if (dot2) dot2.style.background = color;
-    }
-
-    function onBarDotClick() {
-        const roomCode = localStorage.getItem('mqttRoom') || document.getElementById('mqtt-room-code').value.trim();
-        if (!roomCode) {
-            alert('Brak zapisanego pokoju synchronizacji. Wpisz hasło w ustawieniach.');
-            openSettings({ stopPropagation: () => {} });
-            return;
-        }
-        document.getElementById('mqtt-room-code').value = roomCode;
-        connectMQTT(false);
     }
 
     function clearFavorites() {
@@ -2447,3 +2410,4 @@ body.dark-mode .chord-card.lightbox-wide #chord-image{filter:brightness(0.88) co
 </script>
 </body>
 </html>
+```[cite: 1]
